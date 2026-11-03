@@ -3,8 +3,8 @@
 ## 0.4.0 — 2026-11-03
 
 - Update `@bitosome/ha-card-ui` to 1.4.0. Alarm, controller and connection warnings use the shared notice with a severity icon, bold reason and the family warning/error colours.
-- Keep History loading, not-configured and failed states distinct; only a failed load offers Try again. Details uses the shared Read only chip and MDI disclosure chevrons.
-- Show missing room temperatures and targets as Unavailable instead of `--`, format readings and targets with the Home Assistant number format, give cooling its own status colour and mark the stepper being written as busy.
+- Keep History loading, not-configured and failed states distinct; only a failed load offers Try again, and the not-configured state loads history once a mapped entity appears. Details uses the shared Read only chip and MDI disclosure chevrons.
+- Show missing room temperatures and targets as Unavailable instead of `--`, format readings and targets with the Home Assistant number format, give cooling its own status colour and mark the comfort or room stepper being written as busy.
 - Use the shared family surface, muted and status tokens; cap comfort padding at 24px and remove unused styles. Commands, entity bindings, alarms and confirmation behaviour are unchanged.
 
 ## 0.3.2

@@ -472,6 +472,12 @@ test('history separates loading, not-configured and failed states with one share
   assert.match(query(other.card, 'dialog .family-async-state[role="status"]').textContent, /No configured history entities/);
   assert.equal(query(other.card, 'dialog [role="alert"]'), null);
   assert.equal(query(other.card, 'dialog .family-notice button'), null);
+  other.card.setConfig({ ...structuredClone(mockConfig), entities: { ...empty, indoor: 'sensor.late_indoor' } }); await settle(other.card);
+  await nav(other.card, 'history'); await settle(other.card);
+  assert.match(query(other.card, 'dialog .family-async-state[role="status"]').textContent, /No configured history entities/);
+  await change(other.card, { 'sensor.late_indoor': state(21) });
+  assert.equal(query(other.card, 'dialog .history').children.length, 1);
+  assert.equal(query(other.card, 'dialog .family-async-state'), null);
 });
 test('details use the shared read-only chip and MDI disclosure chevrons', async () => {
   const { card } = await fixture(); await nav(card, 'details');
@@ -505,4 +511,10 @@ test('the stepper being written is marked busy until Home Assistant confirms it'
   assert.match(text(card), /Waiting for the entity to update…/);
   await change(card, { 'input_number.indoor_target_temperature': state(23, { min: 18, max: 30, step: .5 }) });
   assert.equal(query(card, '.stepper').getAttribute('aria-busy'), 'false');
+  await nav(card, 'rooms');
+  const room = query(card, '[data-room="climate.bedroom"] .stepper');
+  assert.equal(room.getAttribute('aria-label'), `${room.closest('[data-room]').querySelector('.room-title').textContent} target`);
+  room.querySelector('[data-room-adjust="up"]').click(); await settle(card);
+  assert.equal(query(card, '[data-room="climate.bedroom"] .stepper').getAttribute('aria-busy'), 'true');
+  assert.equal(query(card, '[data-room="climate.living_room"] .stepper').getAttribute('aria-busy'), 'false');
 });

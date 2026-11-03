@@ -97,6 +97,9 @@ export class NibeDashboard extends LitElement {
     if (changed.has("hass")) {
       this.acknowledge();
       for (const card of this.histories) card.hass = this.hass;
+      // Managed roles resolve at runtime; retry once an entity appears.
+      if (this.historyEmpty && this.historyGroups().length)
+        this.historyEmpty = false;
     }
     if (
       this.flow.current === "history" &&
@@ -542,7 +545,11 @@ export class NibeDashboard extends LitElement {
                       entity.attributes.hvac_action ?? "State unknown",
                     )}</span
         >
-        <div class="stepper">
+        <div
+          class="stepper"
+          aria-label=${`${name} target`}
+          aria-busy=${this.pending?.id === room.entity ? "true" : "false"}
+        >
           <button
             data-room-adjust="down"
             aria-label=${`Decrease ${name} target`}
@@ -769,6 +776,22 @@ export class NibeDashboard extends LitElement {
         disabled.
       </p>`;
   }
+  private historyGroups() {
+    const groups: [string, Role[]][] = [
+      ["Temperatures", ["indoor", "hot_water", "tank_top"]],
+      [
+        "Electrical input",
+        ["circuit_power", "compressor_power", "heater_power"],
+      ],
+      ["Compressor", ["frequency"]],
+    ];
+    return groups.flatMap(([title, keys]) => {
+      const entities = keys
+        .map((role) => ({ entity: this.roleId(role), name: roles[role][0] }))
+        .filter((e) => e.entity && this.hass?.states[e.entity]);
+      return entities.length ? [[title, entities] as const] : [];
+    });
+  }
   private async loadHistory() {
     if (!this.config || !this.hass || !this.isConnected) return;
     this.historyLoading = true;
@@ -780,19 +803,7 @@ export class NibeDashboard extends LitElement {
         );
       const helpers = await window.loadCardHelpers();
       if (generation !== this.generation || !this.isConnected) return;
-      const groups: [string, Role[]][] = [
-        ["Temperatures", ["indoor", "hot_water", "tank_top"]],
-        [
-          "Electrical input",
-          ["circuit_power", "compressor_power", "heater_power"],
-        ],
-        ["Compressor", ["frequency"]],
-      ];
-      this.histories = groups.flatMap(([title, keys]) => {
-        const entities = keys
-          .map((role) => ({ entity: this.roleId(role), name: roles[role][0] }))
-          .filter((e) => e.entity && this.hass?.states[e.entity]);
-        if (!entities.length) return [];
+      this.histories = this.historyGroups().map(([title, entities]) => {
         const card = helpers.createCardElement({
           type: "history-graph",
           title,
@@ -800,7 +811,7 @@ export class NibeDashboard extends LitElement {
           entities,
         });
         card.hass = this.hass;
-        return [card];
+        return card;
       });
       // Nothing to graph is a configuration state, not a load failure.
       if (!this.histories.length) this.historyEmpty = true;

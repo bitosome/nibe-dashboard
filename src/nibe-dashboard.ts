@@ -8,6 +8,10 @@ import {
   actionPill,
   stateChip,
   notice,
+  asyncState,
+  formatHassNumber,
+  UNAVAILABLE_TEXT,
+  NOT_CONFIGURED_TEXT,
   FamilyFlowController,
   renderFamilyDialog,
 } from "@bitosome/ha-card-ui";
@@ -21,6 +25,7 @@ import {
   configuredRooms,
   entityId,
   formatEntity,
+  formatReading,
   nextNumber,
   numeric,
   priority,
@@ -54,6 +59,7 @@ export class NibeDashboard extends LitElement {
   @state() private pending?: Pending;
   @state() private histories: HistoryCard[] = [];
   @state() private historyError = "";
+  @state() private historyEmpty = false;
   private historyLoading = false;
   private generation = 0;
 
@@ -65,6 +71,7 @@ export class NibeDashboard extends LitElement {
     this.histories = [];
     this.historyLoading = false;
     this.historyError = "";
+    this.historyEmpty = false;
     this.feedback = "";
   }
   getCardSize() {
@@ -95,7 +102,8 @@ export class NibeDashboard extends LitElement {
       this.flow.current === "history" &&
       !this.histories.length &&
       !this.historyLoading &&
-      !this.historyError
+      !this.historyError &&
+      !this.historyEmpty
     )
       void this.loadHistory();
   }
@@ -111,8 +119,8 @@ export class NibeDashboard extends LitElement {
   }
   private value(role: Role, digits = 1) {
     return this.roleId(role)
-      ? formatEntity(this.entity(role), digits)
-      : "Not configured";
+      ? formatEntity(this.entity(role), digits, this.hass)
+      : NOT_CONFIGURED_TEXT;
   }
   private cancelPending() {
     if (this.pending?.timer) clearTimeout(this.pending.timer);
@@ -157,7 +165,7 @@ export class NibeDashboard extends LitElement {
     const p: Pending = { id, expected, attribute, accepted: false };
     this.pending = p;
     this.failed = false;
-    this.feedback = "Sending setting to Home Assistant...";
+    this.feedback = "Sending setting to Home Assistant…";
     p.timer = setTimeout(() => {
       if (this.pending !== p) return;
       this.cancelPending();
@@ -169,7 +177,7 @@ export class NibeDashboard extends LitElement {
       await this.hass.callService(domain, action, { entity_id: id, ...data });
       if (this.pending !== p) return;
       p.accepted = true;
-      this.feedback = "Request accepted. Waiting for the entity to update...";
+      this.feedback = "Request accepted. Waiting for the entity to update…";
       this.acknowledge();
     } catch (error) {
       if (this.pending !== p) return;
@@ -275,7 +283,12 @@ export class NibeDashboard extends LitElement {
       this.canWrite(this.roleId(role)) &&
       !!this.config &&
       !!controlDomain(this.config, role, this.hass);
-    return html`<div class="stepper" aria-label=${roles[role][0]}>
+    const id = this.roleId(role);
+    return html`<div
+      class="stepper"
+      aria-label=${roles[role][0]}
+      aria-busy=${!!id && this.pending?.id === id ? "true" : "false"}
+    >
       <button
         data-adjust=${`${role}-down`}
         aria-label=${`Decrease ${roles[role][0]}`}
@@ -286,8 +299,10 @@ export class NibeDashboard extends LitElement {
       </button>
       <output
         >${available(entity) && numeric(entity.state) !== undefined
-          ? entity.state
-          : "--"}</output
+          ? formatHassNumber(this.hass, entity.state, {
+              maximumFractionDigits: 2,
+            })
+          : this.missingValue()}</output
       >
       <button
         data-adjust=${`${role}-up`}
@@ -314,69 +329,83 @@ export class NibeDashboard extends LitElement {
         : (this.config?.watch_automations ?? [])
     ).filter((id) => this.hass?.states[id]?.state !== "on");
     return html`${this.config?.controller_entity && backend?.state !== "active"
-      ? html`<div class="notice" role="status">
-          <strong
-            >${!backend
-              ? "Controller unavailable"
-              : backend.state === "monitor"
-                ? "Monitor only"
-                : "Controller blocked"}</strong
-          >${!backend
+      ? notice({
+          tone: "warning",
+          title: !backend
+            ? "Controller unavailable"
+            : backend.state === "monitor"
+              ? "Monitor only"
+              : "Controller blocked",
+          message: !backend
             ? "Integration controls are unavailable; legacy helpers are not used as a fallback."
             : backend.state === "monitor"
               ? "The integration is observing without controlling the pump. Complete the ownership review before enabling it."
               : backendReason ||
-                "Check the integration diagnostics before enabling control."}
-        </div>`
+                "Check the integration diagnostics before enabling control.",
+        })
       : nothing}
     ${!connected(this.hass)
-      ? html`<div class="notice error" role="alert">
-          <strong>Home Assistant disconnected</strong>Readings may be out of
-          date. Controls are paused.
-        </div>`
+      ? notice({
+          tone: "error",
+          title: "Home Assistant disconnected",
+          message: "Readings may be out of date. Controls are paused.",
+        })
       : nothing}
     ${this.roleId("alarm") && code === undefined
-      ? html`<div class="notice" role="status">
-          <strong>Alarm status unavailable</strong>Check the pump display.
-          Missing telemetry is not an all-clear.
-        </div>`
+      ? notice({
+          tone: "warning",
+          title: "Alarm status unavailable",
+          message:
+            "Check the pump display. Missing telemetry is not an all-clear.",
+        })
       : nothing}
     ${code !== undefined && code !== 0
-      ? html`<div class="notice error" role="alert">
-          <strong
-            >${code === 181
+      ? notice({
+          tone: "error",
+          title:
+            code === 181
               ? "Periodic hot-water boost failed"
-              : `NIBE alarm ${code}`}</strong
-          >${code === 181
-            ? "Alarm 181. A successful hygiene cycle has not been confirmed. Check the pump and the cause of the failure."
-            : "Check the pump display and investigate the cause. This card will not reset the alarm."}
-        </div>`
+              : `NIBE alarm ${code}`,
+          message:
+            code === 181
+              ? "Alarm 181. A successful hygiene cycle has not been confirmed. Check the pump and the cause of the failure."
+              : "Check the pump display and investigate the cause. This card will not reset the alarm.",
+        })
       : nothing}
     ${this.entity("periodic_enabled")?.state === "off"
-      ? html`<div class="notice" role="status">
-          <strong>Periodic hot-water boost is disabled</strong>Review the
-          hygiene schedule on the pump.
-        </div>`
+      ? notice({
+          tone: "warning",
+          title: "Periodic hot-water boost is disabled",
+          message: "Review the hygiene schedule on the pump.",
+        })
       : nothing}
     ${!this.config?.controller_entity &&
     this.roleId("autopilot") &&
     this.entity("autopilot")?.state !== "on"
-      ? html`<div class="notice" role="status">
-          <strong>Autopilot is not active</strong>Check the controller in Home
-          Assistant settings.
-        </div>`
+      ? notice({
+          tone: "warning",
+          title: "Autopilot is not active",
+          message: "Check the controller in Home Assistant settings.",
+        })
       : nothing}
     ${broken.length
-      ? html`<div class="notice" role="status">
-          <strong>Controller needs attention</strong>${broken
+      ? notice({
+          tone: "warning",
+          title: "Controller needs attention",
+          message: `${broken
             .map((id) =>
               String(this.hass?.states[id]?.attributes.friendly_name ?? id),
             )
-            .join(", ")}:
-          off or unavailable. Autopilot master alone does not prove the
-          controllers are running.
-        </div>`
+            .join(
+              ", ",
+            )}: off or unavailable. Autopilot master alone does not prove the controllers are running.`,
+        })
       : nothing}`;
+  }
+  // Visible dash for compact numeric slots; assistive tech hears "Unavailable".
+  private missingValue() {
+    return html`<span class="family-unavailable" aria-hidden="true">—</span
+      ><span class="family-visually-hidden">${UNAVAILABLE_TEXT}</span>`;
   }
   private metric(
     role: Role,
@@ -409,7 +438,7 @@ export class NibeDashboard extends LitElement {
         class=${`family-metric-value ${number === undefined ? "missing" : ""}`}
         >${number === undefined
           ? this.value(role, digits)
-          : number.toFixed(digits).replace(/\.0$/, "")}${number !== undefined &&
+          : formatReading(this.hass, number, digits)}${number !== undefined &&
         unit
           ? html`<small> ${unit}</small>`
           : nothing}</strong
@@ -437,8 +466,8 @@ export class NibeDashboard extends LitElement {
               : nothing}
           </div>
           <div class="reading">
-            <strong class=${n === undefined ? "missing" : ""}
-              >${n === undefined ? "Unavailable" : n.toFixed(1)}</strong
+            <strong class=${n === undefined ? "missing family-unavailable" : ""}
+              >${formatHassNumber(this.hass, n, { digits: 1 })}</strong
             >${n !== undefined
               ? html`<span
                   >${String(indoor?.attributes.unit_of_measurement ?? "")}</span
@@ -488,10 +517,16 @@ export class NibeDashboard extends LitElement {
       data-room=${room.entity}
     >
       <div class="room-top">
-        <span class="room-title">${name}</span
-        ><span class="room-temp"
-          >${current === undefined ? "--" : `${current.toFixed(1)}\u00b0`}</span
-        >
+        <span class="room-title">${name}</span>${current === undefined
+          ? html`<span class="room-temp missing family-unavailable"
+              >${UNAVAILABLE_TEXT}</span
+            >`
+          : html`<span class="room-temp"
+              >${formatHassNumber(this.hass, current, { digits: 1 })}<span
+                class="room-unit"
+                >°</span
+              ></span
+            >`}
       </div>
       <div class="comfort-footer">
         <span class="room-state"
@@ -519,7 +554,11 @@ export class NibeDashboard extends LitElement {
               icon=${UI_ICONS.remove}
             ></ha-icon></button
           ><output aria-label=${`${name} target`}
-            >${target === undefined ? "--" : target}</output
+            >${target === undefined
+              ? this.missingValue()
+              : formatHassNumber(this.hass, target, {
+                  maximumFractionDigits: 2,
+                })}</output
           ><button
             data-room-adjust="up"
             aria-label=${`Increase ${name} target`}
@@ -604,7 +643,7 @@ export class NibeDashboard extends LitElement {
   private detailsPage() {
     return html`<div class="section-title">
         <h2>Behind the scenes</h2>
-        <span class="chip">Read only</span>
+        ${stateChip({ label: "Read only" })}
       </div>
       ${this.group("Electrical input", [
         "circuit_power",
@@ -626,7 +665,10 @@ export class NibeDashboard extends LitElement {
         "ready_zones",
       ])}
       <details>
-        <summary>Heating circuit &amp; source</summary>
+        <summary>
+          <span>Heating circuit &amp; source</span
+          ><ha-icon aria-hidden="true" icon=${UI_ICONS.expand}></ha-icon>
+        </summary>
         ${this.group("Heating", [
           "supply",
           "return",
@@ -646,7 +688,10 @@ export class NibeDashboard extends LitElement {
         </p>
       </details>
       <details>
-        <summary>Protection &amp; controller status</summary>
+        <summary>
+          <span>Protection &amp; controller status</span
+          ><ha-icon aria-hidden="true" icon=${UI_ICONS.expand}></ha-icon>
+        </summary>
         ${this.group("Protection", [
           "alarm",
           "hot_gas",
@@ -667,7 +712,7 @@ export class NibeDashboard extends LitElement {
                 >${String(
                   this.hass?.states[id]?.attributes.friendly_name ?? id,
                 )}</span
-              ><b>${this.hass?.states[id]?.state ?? "Unavailable"}</b>
+              ><b>${this.hass?.states[id]?.state ?? UNAVAILABLE_TEXT}</b>
             </div>`,
         )}
       </details>`;
@@ -757,8 +802,8 @@ export class NibeDashboard extends LitElement {
         card.hass = this.hass;
         return [card];
       });
-      if (!this.histories.length)
-        this.historyError = "No configured history entities are available.";
+      // Nothing to graph is a configuration state, not a load failure.
+      if (!this.histories.length) this.historyEmpty = true;
     } catch (error) {
       if (generation === this.generation)
         this.historyError =
@@ -783,18 +828,21 @@ export class NibeDashboard extends LitElement {
       </p>
       <div class="history">${this.histories}</div>
       ${this.historyError
-        ? html`<p class="hint">${this.historyError}</p>
-            <button
-              class="text-button"
-              @click=${() => {
-                this.historyError = "";
-              }}
-            >
-              Try again
-            </button>`
-        : !this.histories.length
-          ? html`<p class="hint">Loading history...</p>`
-          : nothing}`;
+        ? asyncState({
+            state: "error",
+            message: this.historyError,
+            onRetry: () => {
+              this.historyError = "";
+            },
+          })
+        : this.historyEmpty
+          ? asyncState({
+              state: "empty",
+              message: "No configured history entities are available.",
+            })
+          : !this.histories.length
+            ? asyncState({ state: "loading", message: "Loading history…" })
+            : nothing}`;
   }
   protected render() {
     if (!this.config) return nothing;

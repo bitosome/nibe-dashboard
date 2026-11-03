@@ -1,3 +1,4 @@
+import { formatHassNumber, UNAVAILABLE_TEXT } from '@bitosome/ha-card-ui';
 import type { CardConfig, Entity, Hass, Room } from './types';
 
 export const roles = {
@@ -126,7 +127,7 @@ export function priority(entity?: Entity): { label: string; icon: string; tone: 
   if (value === 'HEAT' || value === 'HEATING') return { label: 'Heating your home', icon: 'mdi:radiator', tone: 'heat' };
   if (value.includes('HOT WATER')) return { label: 'Heating hot water', icon: 'mdi:water-thermometer', tone: 'water' };
   if (value === 'OFF' || value === 'STANDBY') return { label: 'On standby', icon: 'mdi:heat-pump-outline', tone: 'idle' };
-  if (value === 'COOL' || value === 'COOLING') return { label: 'Cooling your home', icon: 'mdi:snowflake', tone: 'water' };
+  if (value === 'COOL' || value === 'COOLING') return { label: 'Cooling your home', icon: 'mdi:snowflake', tone: 'cool' };
   return { label: value ? `Priority: ${entity!.state}` : 'Priority unavailable', icon: 'mdi:heat-pump-outline', tone: 'idle' };
 }
 export function numberBounds(entity?: Entity, climate = false) {
@@ -146,9 +147,13 @@ export function nextNumber(entity: Entity | undefined, direction: number, climat
   const next = Math.round(Math.min(b.max, Math.max(b.min, b.current + direction * b.step)) * 1e6) / 1e6;
   return next === b.current ? undefined : next;
 }
-export function formatEntity(entity: Entity | undefined, digits = 1): string {
-  if (!available(entity)) return 'Unavailable';
+// HA locale formatting; one-decimal readings drop a trailing .0 as before.
+export function formatReading(hass: Hass | undefined, value: number, digits = 1): string {
+  return formatHassNumber(hass, value, { minimumFractionDigits: digits === 1 ? 0 : digits, maximumFractionDigits: digits });
+}
+export function formatEntity(entity: Entity | undefined, digits = 1, hass?: Hass): string {
+  if (!available(entity)) return UNAVAILABLE_TEXT;
   const number = numeric(entity.state);
-  const value = number === undefined ? entity.state : number.toFixed(digits).replace(/\.0$/, '');
+  const value = number === undefined ? entity.state : formatReading(hass, number, digits);
   return `${value}${entity.attributes.unit_of_measurement ? ` ${entity.attributes.unit_of_measurement}` : ''}`;
 }

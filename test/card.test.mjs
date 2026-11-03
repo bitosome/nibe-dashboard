@@ -442,3 +442,67 @@ test('Rooms opens a shared modal without replacing the overview or its controls'
   assert.equal(root(card).activeElement,opener);
   assert.equal(calls.length,0);
 });
+
+test('alarms and controller warnings use shared notices with tone, title and severity icon', async () => {
+  const { card } = await fixture({ states: { 'sensor.alarm_45001': state(181), 'switch.periodic_hw_47050': state('off') } });
+  const alarm = query(card, '.family-notice[data-tone="error"]');
+  assert.equal(alarm.getAttribute('role'), 'alert');
+  assert.equal(alarm.querySelector('.family-notice-title').textContent, 'Periodic hot-water boost failed');
+  assert.ok(alarm.querySelector('.family-notice-icon'));
+  const periodic = query(card, '.family-notice[data-tone="warning"]');
+  assert.equal(periodic.getAttribute('role'), 'status');
+  assert.match(periodic.textContent, /Periodic hot-water boost is disabled/);
+  assert.equal(query(card, '.notice'), null);
+});
+test('history separates loading, not-configured and failed states with one shared retry', async () => {
+  let attempts = 0;
+  window.loadCardHelpers = async () => { attempts++; throw new Error('History not ready'); };
+  const { card } = await fixture(); await nav(card, 'history'); await settle(card);
+  const failed = query(card, 'dialog .family-notice[data-tone="error"]');
+  assert.match(failed.textContent, /History not ready/);
+  assert.equal(query(card, '.text-button'), null);
+  window.loadCardHelpers = () => new Promise(() => {});
+  failed.querySelector('button.family-action').click(); await settle(card);
+  assert.equal(attempts, 1);
+  assert.match(query(card, 'dialog .family-async-state[role="status"]').textContent, /Loading history/);
+  card.remove();
+  const empty = Object.fromEntries(['indoor', 'hot_water', 'tank_top', 'circuit_power', 'compressor_power', 'heater_power', 'frequency'].map(role => [role, null]));
+  window.loadCardHelpers = async () => ({ createCardElement: () => document.createElement('div') });
+  const other = await fixture({ config: { entities: empty } }); await nav(other.card, 'history'); await settle(other.card);
+  assert.match(query(other.card, 'dialog .family-async-state[role="status"]').textContent, /No configured history entities/);
+  assert.equal(query(other.card, 'dialog [role="alert"]'), null);
+  assert.equal(query(other.card, 'dialog .family-notice button'), null);
+});
+test('details use the shared read-only chip and MDI disclosure chevrons', async () => {
+  const { card } = await fixture(); await nav(card, 'details');
+  assert.equal(query(card, 'dialog .section-title .family-chip').textContent.trim(), 'Read only');
+  const chevrons = [...root(card).querySelectorAll('dialog summary ha-icon')];
+  assert.equal(chevrons.length, 2);
+  assert.ok(chevrons.every(icon => icon.getAttribute('icon') === 'mdi:chevron-down' && icon.getAttribute('aria-hidden') === 'true'));
+});
+test('missing room and stepper values say Unavailable instead of double dashes', async () => {
+  const { card } = await fixture({ states: { 'climate.bedroom': state('heat', { hvac_action: 'idle' }), 'input_number.indoor_target_temperature': state('unknown') } });
+  assert.match(query(card, '.stepper output').textContent, /Unavailable/);
+  await nav(card, 'rooms');
+  const room = query(card, '[data-room="climate.bedroom"]');
+  assert.equal(room.querySelector('.room-temp').textContent.trim(), 'Unavailable');
+  assert.match(room.querySelector('output').textContent, /Unavailable/);
+  assert.doesNotMatch(text(card), /--/);
+  assert.equal(query(card, '[data-room="climate.living_room"] .room-unit').textContent, '°');
+});
+test('readings follow the Home Assistant number format and cooling has its own tone', async () => {
+  const { card } = await fixture({ states: { 'sensor.prio_43086': state('COOLING') } });
+  assert.ok(query(card, '.status-line').classList.contains('cool'));
+  card.hass = { ...card.hass, locale: { language: 'de', number_format: 'language' } }; await settle(card);
+  assert.match(query(card, '.reading').textContent, /22,3/);
+  assert.match(query(card, '[data-page="details"]').textContent, /0,86/);
+  assert.equal(query(card, '.stepper output').textContent.trim(), '22,5');
+});
+test('the stepper being written is marked busy until Home Assistant confirms it', async () => {
+  const { card } = await fixture();
+  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  assert.equal(query(card, '.stepper').getAttribute('aria-busy'), 'true');
+  assert.match(text(card), /Waiting for the entity to update…/);
+  await change(card, { 'input_number.indoor_target_temperature': state(23, { min: 18, max: 30, step: .5 }) });
+  assert.equal(query(card, '.stepper').getAttribute('aria-busy'), 'false');
+});

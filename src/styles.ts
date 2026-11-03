@@ -20,12 +20,6 @@ export const cardStyles = [
     :host {
       color: var(--primary-text-color, #26352f);
       font-family: var(--family-font);
-      --nibe-surface: var(
-        --ha-card-background,
-        var(--card-background-color, #fff)
-      );
-      --nibe-muted: var(--secondary-text-color, #69756f);
-      --nibe-accent: var(--status-heat-color);
     }
     :host([hidden]) {
       display: none;
@@ -36,7 +30,7 @@ export const cardStyles = [
     ha-card {
       display: block;
       padding: var(--tile-padding-large);
-      background: var(--nibe-surface);
+      background: var(--family-surface);
       border: 1px solid var(--divider-color, #0001);
       border-radius: var(--ha-card-border-radius, 24px);
       /* Contain decoration at the card boundary; tile gutters stay unclipped. */
@@ -74,10 +68,6 @@ export const cardStyles = [
       --mdc-icon-size: 22px;
       flex: 0 0 22px;
     }
-    .family-icon-button[aria-pressed="true"] {
-      color: var(--nibe-accent);
-      background: color-mix(in srgb, var(--nibe-accent) 10%, transparent);
-    }
     .status-line {
       display: flex;
       align-items: center;
@@ -90,16 +80,19 @@ export const cardStyles = [
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--nibe-muted);
+      background: var(--family-muted);
     }
     .heat .dot {
       background: var(--status-heat-color);
     }
     .water .dot {
-      background: var(--status-active-color);
+      background: var(--family-active);
+    }
+    .cool .dot {
+      background: var(--status-cool-color);
     }
     .outside {
-      color: var(--nibe-muted);
+      color: var(--family-muted);
       margin-left: auto;
       font-size: 12px;
     }
@@ -120,7 +113,7 @@ export const cardStyles = [
       padding: 22px;
     }
     .eyebrow {
-      color: var(--nibe-muted);
+      color: var(--family-muted);
       font-size: 12px;
       font-weight: 600;
       display: flex;
@@ -147,12 +140,15 @@ export const cardStyles = [
       font-variant-numeric: tabular-nums;
     }
     .reading span {
-      color: var(--nibe-muted);
+      color: var(--family-muted);
       font-size: 23px;
     }
     .reading .missing {
       font-size: 26px;
       letter-spacing: -0.025em;
+    }
+    .stepper output .family-unavailable {
+      font-weight: 500;
     }
     .comfort-footer,
     .setting-row {
@@ -170,7 +166,7 @@ export const cardStyles = [
     }
     .setting-copy small {
       display: block;
-      color: var(--nibe-muted);
+      color: var(--family-muted);
       line-height: 1.5;
       font-size: 12px;
       margin-top: 4px;
@@ -190,7 +186,7 @@ export const cardStyles = [
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      background: var(--nibe-surface);
+      background: var(--family-surface);
       font-size: 21px;
     }
     .stepper output {
@@ -220,7 +216,7 @@ export const cardStyles = [
     }
     .hint {
       font-size: 12px;
-      color: var(--nibe-muted);
+      color: var(--family-muted);
       line-height: 1.6;
       margin: 0;
       padding: 0 8px;
@@ -250,21 +246,13 @@ export const cardStyles = [
       border-bottom: 0;
     }
     .data-row span {
-      color: var(--nibe-muted);
+      color: var(--family-muted);
     }
     .data-row b {
       text-align: right;
       font-weight: 550;
       overflow-wrap: anywhere;
       max-width: 60%;
-    }
-    .text-button {
-      font-size: 12px;
-      color: var(--primary-color, var(--status-active-color));
-      min-height: 44px;
-      background: transparent;
-      padding: 8px;
-      border-radius: 8px;
     }
     .room {
       padding: 16px 18px;
@@ -287,13 +275,19 @@ export const cardStyles = [
       font-weight: 550;
       letter-spacing: -0.03em;
       white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    .room-top .room-temp.missing {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0;
     }
     .room-state {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 12px;
-      color: var(--nibe-muted);
+      color: var(--family-muted);
     }
     .room-state .dot {
       width: 5px;
@@ -309,68 +303,34 @@ export const cardStyles = [
       display: grid;
       gap: var(--large-gap);
     }
-    .notice {
-      position: relative;
-      z-index: 1;
-      border-radius: var(--tile-border-radius);
-      padding: 12px 14px;
-      font-size: 12px;
-      line-height: 1.6;
-      background: color-mix(
-        in srgb,
-        var(--status-warn-color) 9%,
-        var(--nibe-surface)
-      );
-      border: 1px solid
-        color-mix(in srgb, var(--status-warn-color) 25%, transparent);
-    }
-    .notice strong {
-      display: block;
-      font-weight: 650;
-      margin-bottom: 3px;
-    }
-    .notice.error {
-      background: color-mix(
-        in srgb,
-        var(--status-alert-color) 8%,
-        var(--nibe-surface)
-      );
-      border-color: color-mix(
-        in srgb,
-        var(--status-alert-color) 25%,
-        transparent
-      );
-    }
-    .feedback {
-      font-size: 12px;
-      line-height: 1.5;
-      color: var(--nibe-muted);
-      padding: 0 8px;
-      margin: 0;
-    }
-    .feedback.error {
-      color: var(--error-color, var(--status-alert-color));
-    }
     .settings {
       display: grid;
       gap: 18px;
-    }
-    .chip {
-      font-size: 11px;
-      color: var(--nibe-muted);
-      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
-      padding: 5px 8px;
-      border-radius: var(--chip-border-radius);
     }
     details {
       padding: 0 8px;
     }
     summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       cursor: pointer;
-      padding: 14px 0;
+      padding: 11px 0;
       min-height: 44px;
       font-size: 13px;
       font-weight: 600;
+      list-style: none;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary ha-icon {
+      color: var(--family-muted);
+      transition: transform 160ms ease;
+    }
+    details[open] > summary ha-icon {
+      transform: rotate(180deg);
     }
     .history {
       display: grid;
@@ -381,7 +341,7 @@ export const cardStyles = [
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
       .comfort {
-        padding: 28px;
+        padding: 24px;
       }
     }
     @container (max-width:340px) {

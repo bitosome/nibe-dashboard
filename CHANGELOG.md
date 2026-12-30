@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Space Hub look: opaque tiles with 16px corners and 8px gaps, and the same number and heading weights as the other cards.
+- "Heating" and missing values use the readable text tones.
+- Needs `@bitosome/ha-card-ui` 1.14.0.
+
 ## 0.4.0 — 2026-11-03
 
 - Update `@bitosome/ha-card-ui` to 1.4.0. Alarm, controller and connection warnings use the shared notice with a severity icon, bold reason and the family warning/error colours.

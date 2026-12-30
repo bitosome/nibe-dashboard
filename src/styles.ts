@@ -42,7 +42,7 @@ export const cardStyles = [
     .root {
       isolation: isolate;
       display: grid;
-      gap: var(--large-gap);
+      gap: var(--tile-gap);
     }
     button {
       font: inherit;
@@ -98,19 +98,19 @@ export const cardStyles = [
     }
     .panel {
       display: grid;
-      gap: var(--large-gap);
+      gap: var(--tile-gap);
       min-width: 0;
     }
     .modal-content {
       display: grid;
-      gap: var(--large-gap);
+      gap: var(--tile-gap);
       min-width: 0;
     }
     .family-dialog-body {
       container-type: inline-size;
     }
     .comfort {
-      padding: 22px;
+      padding: 16px;
     }
     .eyebrow {
       color: var(--family-muted);
@@ -135,8 +135,8 @@ export const cardStyles = [
     .reading strong {
       font-size: clamp(42px, 12cqw, 56px);
       line-height: 1;
-      font-weight: 550;
-      letter-spacing: -0.055em;
+      font-weight: 600;
+      letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
     }
     .reading span {
@@ -148,6 +148,7 @@ export const cardStyles = [
       letter-spacing: -0.025em;
     }
     .stepper output .family-unavailable {
+      color: var(--family-muted-active);
       font-weight: 500;
     }
     .comfort-footer,
@@ -175,7 +176,7 @@ export const cardStyles = [
       display: flex;
       align-items: center;
       border-radius: 999px;
-      background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
+      background: var(--disc-rest);
       padding: 3px;
       gap: 3px;
       flex-shrink: 0;
@@ -206,8 +207,7 @@ export const cardStyles = [
     h2 {
       font-size: 18px;
       margin: 0;
-      letter-spacing: -0.025em;
-      font-weight: 650;
+      font-weight: 600;
     }
     h3 {
       font-size: 13px;
@@ -272,8 +272,8 @@ export const cardStyles = [
     }
     .room-top .room-temp {
       font-size: 20px;
-      font-weight: 550;
-      letter-spacing: -0.03em;
+      font-weight: 600;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
@@ -294,14 +294,14 @@ export const cardStyles = [
       height: 5px;
     }
     .room.heating .room-state {
-      color: var(--status-heat-color);
+      color: var(--family-heat-text);
     }
     .room.heating .dot {
       background: var(--status-heat-color);
     }
     .rooms {
       display: grid;
-      gap: var(--large-gap);
+      gap: var(--tile-gap);
     }
     .settings {
       display: grid;
@@ -334,7 +334,7 @@ export const cardStyles = [
     }
     .history {
       display: grid;
-      gap: var(--large-gap);
+      gap: var(--tile-gap);
     }
     @container (min-width:600px) {
       .rooms {

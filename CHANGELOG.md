@@ -1,10 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 — 2026-12-30
 
 - Space Hub look: opaque tiles with 16px corners and 8px gaps, and the same number and heading weights as the other cards.
 - "Heating" and missing values use the readable text tones.
-- Needs `@bitosome/ha-card-ui` 1.14.0.
+- Uses `@bitosome/ha-card-ui` 1.14.0.
 
 ## 0.4.0 — 2026-11-03
 

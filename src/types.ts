@@ -9,6 +9,7 @@ export interface Hass {
   connected?: boolean;
   connection?: { connected?: boolean };
   locale?: { language?: string };
+  formatEntityState?(entity: Entity): string;
   callService(domain: string, action: string, data: Record<string, unknown>): Promise<unknown>;
 }
 export interface Room { entity: string; name?: string; }

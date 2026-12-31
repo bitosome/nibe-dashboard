@@ -10,3 +10,7 @@ test('family behavior is a bundled package dependency, not a vendored fork', () 
   for (const file of ['card-primitives.ts', 'design-tokens.ts', 'glow.ts'])
     assert.equal(existsSync(new URL('../src/shared/' + file, import.meta.url)), false);
 });
+test('the card has no copy of a shared part', () => {
+  const styles = readFileSync(new URL('../src/styles.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(styles, /title-row|\.data-row|\.hint|section-title|\.group\b|\.rows|collapsible|family-row-disc|--tile-face|h[1-3] \{/);
+});

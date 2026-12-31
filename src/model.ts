@@ -1,4 +1,4 @@
-import { formatHassNumber, UNAVAILABLE_TEXT } from '@bitosome/ha-card-ui';
+import { entityStateText, formatHassDateTime, formatHassNumber, isEntityUnavailable, UNAVAILABLE_TEXT } from '@bitosome/ha-card-ui';
 import type { CardConfig, Entity, Hass, Room } from './types';
 
 export const roles = {
@@ -155,9 +155,19 @@ export function nextNumber(entity: Entity | undefined, direction: number, climat
 export function formatReading(hass: Hass | undefined, value: number, digits = 1): string {
   return formatHassNumber(hass, value, { minimumFractionDigits: digits === 1 ? 0 : digits, maximumFractionDigits: digits });
 }
-export function formatEntity(entity: Entity | undefined, digits = 1, hass?: Hass): string {
-  if (!available(entity)) return UNAVAILABLE_TEXT;
+export interface Reading { value: string; unit?: string; missing?: boolean }
+/** An entity in words: a number in the user's format, any other state as Home Assistant names it. */
+export function readEntity(hass: Hass | undefined, id: string, digits = 1): Reading {
+  const entity = hass?.states[id];
+  if (!entity || isEntityUnavailable(hass, id)) return { value: UNAVAILABLE_TEXT, missing: true };
   const number = numeric(entity.state);
-  const value = number === undefined ? entity.state : formatReading(hass, number, digits);
-  return `${value}${entity.attributes.unit_of_measurement ? ` ${entity.attributes.unit_of_measurement}` : ''}`;
+  const unit = entity.attributes.unit_of_measurement;
+  return {
+    // The library leaves a timestamp to the card.
+    value: number === undefined ? entityStateText(hass, id) || formatHassDateTime(hass, entity.state) : formatReading(hass, number, digits),
+    unit: unit ? String(unit) : undefined,
+  };
+}
+export function readingText({ value, unit }: Reading): string {
+  return unit ? `${value} ${unit}` : value;
 }

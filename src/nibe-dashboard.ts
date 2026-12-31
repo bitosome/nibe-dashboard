@@ -13,10 +13,12 @@ import {
   controlRow,
   valueStepper,
   disclosure,
+  factRow,
   stateChip,
   notice,
   asyncState,
   formatHassNumber,
+  humanizeState,
   UNAVAILABLE_TEXT,
   NOT_CONFIGURED_TEXT,
   FamilyFlowController,
@@ -32,14 +34,15 @@ import {
   controlDomain,
   configuredRooms,
   entityId,
-  formatEntity,
-  formatReading,
   nextNumber,
   numeric,
   priority,
+  readEntity,
+  readingText,
   roles,
   validateConfig,
   type ControlRole,
+  type Reading,
   type Role,
 } from "./model";
 import type { CardConfig, Entity, Hass, HistoryCard, Room } from "./types";
@@ -140,10 +143,11 @@ export class NibeDashboard extends LitElement {
     const id = this.roleId(role);
     return id ? this.hass?.states[id] : undefined;
   }
-  private value(role: Role, digits = 1) {
-    return this.roleId(role)
-      ? formatEntity(this.entity(role), digits, this.hass)
-      : NOT_CONFIGURED_TEXT;
+  private reading(role: Role, digits = 1): Reading {
+    const id = this.roleId(role);
+    return id
+      ? readEntity(this.hass, id, digits)
+      : { value: NOT_CONFIGURED_TEXT, missing: true };
   }
   private cancelPending() {
     if (this.pending?.timer) clearTimeout(this.pending.timer);
@@ -267,6 +271,7 @@ export class NibeDashboard extends LitElement {
       ? notice({
           message: this.feedback,
           tone: this.failed ? "error" : "neutral",
+          className: "feedback",
         })
       : nothing;
   }
@@ -293,20 +298,20 @@ export class NibeDashboard extends LitElement {
     return renderFamilyDialog(this.flow, {
       title: titles[page],
       content: html`<div class="modal-content">
-        ${this.notices()}${content}
+        ${this.notices()}${content}${this.feedbackMessage()}
       </div>`,
-      footer: this.feedback ? this.feedbackMessage() : undefined,
       wide: page === "history",
       long: page === "history",
     });
   }
-  private stepper(role: Exclude<ControlRole, "autopilot">) {
+  private stepper(role: Exclude<ControlRole, "autopilot">, unit?: string) {
     const entity = this.entity(role);
     const id = this.roleId(role);
     const number = available(entity) ? numeric(entity.state) : undefined;
     return valueStepper({
       label: roles[role][0],
       value: this.setpoint(number),
+      unit: number === undefined ? undefined : unit,
       disabled:
         !this.canWrite(id) ||
         !this.config ||
@@ -329,9 +334,9 @@ export class NibeDashboard extends LitElement {
     const backend = this.config
       ? controller(this.config, this.hass)
       : undefined;
-    const backendReason = String(
-      backend?.attributes.error || backend?.attributes.interlock || "",
-    ).replaceAll("_", " ");
+    const backendReason = humanizeState(
+      backend?.attributes.error || backend?.attributes.interlock,
+    );
     const broken = (
       this.config?.controller_entity
         ? []
@@ -427,7 +432,7 @@ export class NibeDashboard extends LitElement {
         ><ha-icon aria-hidden="true" icon="mdi:heat-pump-outline"></ha-icon
       ></span>
       <div class="family-identity">
-        <div class="title-row">
+        <div class="family-title-row">
           <h1 class="family-title">${this.config?.title ?? "Heat pump"}</h1>
           ${stateChip({
             label: status.label,
@@ -455,6 +460,8 @@ export class NibeDashboard extends LitElement {
   private metric(options: {
     role: Role;
     label: string;
+    /** For a third of a phone, where the label would take two lines. */
+    shortLabel?: string;
     icon: string;
     digits?: number;
     /** The page behind the tile; without one it only shows the reading. */
@@ -462,25 +469,21 @@ export class NibeDashboard extends LitElement {
     /** The compressor works for what is measured here. */
     on?: boolean;
   }) {
-    const { role, label, digits = 1, page, on } = options;
-    const entity = this.entity(role);
+    const { role, label, page } = options;
     const configured = !!this.roleId(role);
-    const number = available(entity) ? numeric(entity.state) : undefined;
-    const spoken = `${label}: ${this.value(role, digits)}${on ? ", heating now" : ""}`;
+    const reading = this.reading(role, options.digits);
+    const missing = configured && !!reading.missing;
+    const on = options.on && !missing;
+    const spoken = `${label}: ${readingText(reading)}${options.on ? ", heating now" : ""}`;
     return html`<div class="family-tile-wrap" data-metric=${role}>
       ${tileGlow(buildGlow(GLOW_COLORS.active, "static", on))}
       ${metricTile({
         label,
+        shortLabel: options.shortLabel,
         icon: options.icon,
-        value: !configured
-          ? ""
-          : number === undefined
-            ? String(entity?.state)
-            : formatReading(this.hass, number, digits),
-        unit: configured
-          ? String(entity?.attributes.unit_of_measurement ?? "")
-          : undefined,
-        available: !configured || available(entity),
+        value: configured ? reading.value : undefined,
+        unit: reading.unit,
+        available: !missing,
         note: configured ? undefined : NOT_CONFIGURED_TEXT,
         on,
         activeTone: "active",
@@ -494,24 +497,32 @@ export class NibeDashboard extends LitElement {
   }
   private home() {
     const work = this.work();
-    const heating = work === "heat";
     const indoor = this.entity("indoor");
     const n = available(indoor) ? numeric(indoor.state) : undefined;
+    const missing = n === undefined;
+    const heating = work === "heat" && !missing;
+    const disc = missing ? "unavailable" : heating ? "on" : "";
     return html`<div class="family-tile-wrap">
         ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
         <section class="family-surface comfort ${heating ? "on" : ""}">
           <div class="comfort-top">
             ${deviceTile({
               name: "Inside",
-              icon: "mdi:home-thermometer-outline",
-              value:
-                n === undefined
-                  ? undefined
-                  : formatHassNumber(this.hass, n, { digits: 1 }),
+              disc: html`<span
+                class="family-device-disc large ${disc}"
+                data-device-tone="heat"
+                ><ha-icon
+                  aria-hidden="true"
+                  icon=${missing
+                    ? "mdi:alert-circle-outline"
+                    : "mdi:home-thermometer-outline"}
+                ></ha-icon
+              ></span>`,
+              value: missing
+                ? ""
+                : formatHassNumber(this.hass, n, { digits: 1 }),
               unit: String(indoor?.attributes.unit_of_measurement ?? ""),
-              unavailable: n === undefined,
-              on: heating,
-              tone: "heat",
+              state: missing ? UNAVAILABLE_TEXT : undefined,
               className: "indoor",
             })}${this.config?.read_only
               ? stateChip({ label: "Read only" })
@@ -544,6 +555,7 @@ export class NibeDashboard extends LitElement {
         ${this.metric({
           role: "circuit_power",
           label: "Electrical input",
+          shortLabel: "Power",
           icon: "mdi:flash-outline",
           digits: 2,
           page: "details",
@@ -568,94 +580,94 @@ export class NibeDashboard extends LitElement {
           ? "Off"
           : entity.attributes.hvac_action === "idle"
             ? "Satisfied"
-            : String(entity.attributes.hvac_action ?? "State unknown");
+            : humanizeState(entity.attributes.hvac_action) || "State unknown";
     return html`<div class="family-tile-wrap" data-room=${room.entity}>
       ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
-      ${controlRow({
-        className: `family-surface room ${heating ? "on" : ""}`,
-        label: name,
-        icon: valid
-          ? String(entity.attributes.icon ?? "mdi:thermostat")
-          : "mdi:alert-circle-outline",
-        tone: valid ? "neutral" : "error",
-        secondary: html`<span
-            class="room-temp ${current === undefined ? "missing" : ""}"
-            >${current === undefined
-              ? UNAVAILABLE_TEXT
-              : html`${formatHassNumber(this.hass, current, {
-                    digits: 1,
-                  })}<span class="room-unit">°</span>`}</span
-          >${state ? html`<span class="room-state">${state}</span>` : nothing}`,
-        control: valueStepper({
-          label: `${name} target`,
-          value: this.setpoint(target),
-          disabled: !this.canWrite(room.entity) || entity?.state === "off",
-          canDecrease: nextNumber(entity, -1, true) !== undefined,
-          canIncrease: nextNumber(entity, 1, true) !== undefined,
-          pending: this.pending?.id === room.entity,
-          className: target === undefined ? "missing" : "",
-          onStep: (direction) => this.adjustRoom(room, direction),
-        }),
-      })}
+      <div class="family-surface family-group ${heating ? "on" : ""}">
+        ${controlRow({
+          label: name,
+          icon: valid
+            ? String(entity.attributes.icon ?? "mdi:thermostat")
+            : "mdi:alert-circle-outline",
+          tone: valid ? "neutral" : "error",
+          on: heating,
+          activeTone: "heat",
+          secondary:
+            current === undefined
+              ? html`${UNAVAILABLE_TEXT}${state
+                  ? html`<br />${state}`
+                  : nothing}`
+              : html`<span class="room-temp"
+                    >${formatHassNumber(this.hass, current, {
+                      digits: 1,
+                    })}<span class="room-unit">°</span></span
+                  ><span class="room-state">${state}</span>`,
+          control: valueStepper({
+            label: `${name} target`,
+            value: this.setpoint(target),
+            disabled: !this.canWrite(room.entity) || entity?.state === "off",
+            canDecrease: nextNumber(entity, -1, true) !== undefined,
+            canIncrease: nextNumber(entity, 1, true) !== undefined,
+            pending: this.pending?.id === room.entity,
+            className: target === undefined ? "missing" : "",
+            onStep: (direction) => this.adjustRoom(room, direction),
+          }),
+        })}
+      </div>
     </div>`;
   }
   private roomsPage() {
-    return html`<p class="hint">
+    if (!this.rooms.length)
+      return notice({
+        message:
+          "Choose your room thermostats in the card editor to show them here. An explicitly selected controller supplies its configured rooms; nothing is controlled without a user action.",
+      });
+    return html`${this.rooms.map((room) => this.roomCard(room))}
+      <p class="family-hint">
         Each room keeps its own target. A heat request indicates relay demand,
         not confirmed valve position or water flow.
-      </p>
-      <div class="rooms">${this.rooms.map((room) => this.roomCard(room))}</div>
-      ${!this.rooms.length
-        ? html`<p class="hint">
-            Choose your room thermostats in the card editor to show them here.
-            An explicitly selected controller supplies its configured rooms;
-            nothing is controlled without a user action.
-          </p>`
-        : nothing}`;
+      </p>`;
   }
-  private row(role: Role) {
-    if (!this.roleId(role)) return nothing;
-    const id = this.roleId(role)!;
+  private fact(role: Role) {
+    const id = this.roleId(role);
+    if (!id) return nothing;
+    const label = roles[role][0];
+    const reading = this.reading(role);
     const info = /^(sensor|binary_sensor)\./.test(id) && !!this.entity(role);
-    const content = html`<span>${roles[role][0]}</span
-      ><b>${this.value(role)}</b>`;
-    return info
-      ? html`<button
-          class="data-row"
-          @click=${() => this.moreInfo(id)}
-          aria-label=${`${roles[role][0]}: ${this.value(role)}. Open history`}
-        >
-          ${content}
-        </button>`
-      : html`<div class="data-row">${content}</div>`;
+    return factRow({
+      label,
+      ...reading,
+      onClick: info ? () => this.moreInfo(id) : undefined,
+      ariaLabel: `${label}: ${readingText(reading)}. Open history`,
+    });
   }
-  private rows(title: string, keys: Role[]) {
+  private facts(title: string, keys: Role[]) {
     if (!keys.some((role) => this.roleId(role))) return nothing;
     return html`<h3>${title}</h3>
-      <div class="rows">${keys.map((role) => this.row(role))}</div>`;
+      <div class="family-facts">${keys.map((role) => this.fact(role))}</div>`;
   }
   private group(title: string, keys: Role[]) {
-    const rows = this.rows(title, keys);
-    return rows === nothing
+    const facts = this.facts(title, keys);
+    return facts === nothing
       ? nothing
-      : html`<section class="family-surface group">${rows}</section>`;
+      : html`<section class="family-surface family-group">${facts}</section>`;
   }
   /** Technical readings stay closed until they are asked for. */
   private section(label: string, icon: string, content: () => unknown) {
     const expanded = this.expanded.includes(label);
-    return html`<div class="family-surface group collapsible">
-      ${disclosure({
-        label,
-        icon,
-        expanded,
-        onToggle: () => {
-          this.expanded = expanded
-            ? this.expanded.filter((open) => open !== label)
-            : [...this.expanded, label];
-        },
-        content: expanded ? content() : nothing,
-      })}
-    </div>`;
+    return disclosure({
+      label,
+      icon,
+      expanded,
+      onToggle: () => {
+        this.expanded = expanded
+          ? this.expanded.filter((open) => open !== label)
+          : [...this.expanded, label];
+      },
+      content: expanded
+        ? html`<div class="family-group">${content()}</div>`
+        : nothing,
+    });
   }
   private waterPage() {
     return html`${this.group("Cylinder", ["hot_water", "tank_top"])}
@@ -670,7 +682,7 @@ export class NibeDashboard extends LitElement {
         "periodic_interval",
         "periodic_stop",
       ])}
-      <p class="hint">
+      <p class="family-hint">
         These are readings and settings, not proof of a completed hygiene cycle.
         A hot tank top or no active alarm does not confirm success. Verify
         completion on the pump.
@@ -680,7 +692,7 @@ export class NibeDashboard extends LitElement {
         "heater_power",
         "allowance",
       ])}
-      <p class="hint">
+      <p class="family-hint">
         Heater permission is a limit, not a request to consume that power. NIBE
         controls the hot-water cycle. This card does not change its schedule,
         temperatures or high-power mode.
@@ -688,11 +700,7 @@ export class NibeDashboard extends LitElement {
   }
   private detailsPage() {
     const watched = this.config?.watch_automations ?? [];
-    return html`<div class="section-title">
-        <h2>Behind the scenes</h2>
-        ${stateChip({ label: "Read only" })}
-      </div>
-      ${this.group("Electrical input", [
+    return html`${this.group("Electrical input", [
         "circuit_power",
         "compressor_power",
         "heater_power",
@@ -700,10 +708,11 @@ export class NibeDashboard extends LitElement {
         "allowance",
         "mains_fresh",
       ])}
-      <p class="hint">
-        Whole-circuit input includes auxiliaries. Compressor input is only part
-        of that total. Produced heat and COP are not inferred from electrical
-        input; this setup has no verified thermal measurement.
+      <p class="family-hint">
+        This page is read only. Whole-circuit input includes auxiliaries.
+        Compressor input is only part of that total. Produced heat and COP are
+        not inferred from electrical input; this setup has no verified thermal
+        measurement.
       </p>
       ${this.group("Heat pump", [
         "mode",
@@ -715,7 +724,7 @@ export class NibeDashboard extends LitElement {
         "Heating circuit & source",
         "mdi:heating-coil",
         () =>
-          html`${this.rows("Heating", [
+          html`${this.facts("Heating", [
               "supply",
               "return",
               "supply_target",
@@ -723,12 +732,12 @@ export class NibeDashboard extends LitElement {
               "offset",
               "degree_minutes",
               "pump_speed",
-            ])}${this.rows("Ground source", [
+            ])}${this.facts("Ground source", [
               "brine_in",
               "brine_out",
               "brine_speed",
             ])}
-            <p class="hint">
+            <p class="family-hint">
               The supply setting is a target ceiling, not a physical temperature
               cutoff. A frequency cap is permission, not actual speed.
             </p>`,
@@ -737,7 +746,7 @@ export class NibeDashboard extends LitElement {
         "Protection & controller status",
         "mdi:shield-outline",
         () =>
-          html`${this.rows("Protection", [
+          html`${this.facts("Protection", [
               "alarm",
               "hot_gas",
               "condenser",
@@ -745,27 +754,21 @@ export class NibeDashboard extends LitElement {
               "global_hold",
               "condenser_hold",
             ])}
-            <p class="hint">
+            <p class="family-hint">
               Hold timestamps are shown as reported by Home Assistant. Condenser
               space-heating holds and global fault holds have different scope;
               neither is hardware protection.
             </p>
             ${watched.length
               ? html`<h3>Controller automations</h3>
-                  <div class="rows">
-                    ${watched.map(
-                      (id) =>
-                        html`<div class="data-row">
-                          <span
-                            >${String(
-                              this.hass?.states[id]?.attributes.friendly_name ??
-                                id,
-                            )}</span
-                          ><b
-                            >${this.hass?.states[id]?.state ??
-                            UNAVAILABLE_TEXT}</b
-                          >
-                        </div>`,
+                  <div class="family-facts">
+                    ${watched.map((id) =>
+                      factRow({
+                        label: String(
+                          this.hass?.states[id]?.attributes.friendly_name ?? id,
+                        ),
+                        ...readEntity(this.hass, id),
+                      }),
                     )}
                   </div>`
               : nothing}`,
@@ -775,25 +778,28 @@ export class NibeDashboard extends LitElement {
     const configured = !!this.roleId("heater_cap") || !!this.roleId("bias");
     return html`${configured
         ? html`<section
-            class="family-surface group settings"
+            class="family-surface family-group"
             aria-label="Comfort settings"
           >
             ${this.roleId("heater_cap")
               ? controlRow({
                   label: "Heater allowance",
                   icon: "mdi:radiator",
-                  secondary: `User cap, in ${String(
-                    this.entity("heater_cap")?.attributes.unit_of_measurement ??
-                      "kW",
-                  )}. Electrical limits still apply.`,
-                  control: this.stepper("heater_cap"),
+                  secondary: "User cap",
+                  control: this.stepper(
+                    "heater_cap",
+                    String(
+                      this.entity("heater_cap")?.attributes
+                        .unit_of_measurement ?? "kW",
+                    ),
+                  ),
                 })
               : nothing}
             ${this.roleId("bias")
               ? controlRow({
                   label: "Heating trim",
                   icon: "mdi:tune-variant",
-                  secondary: "Manual bias for the room-aware controller.",
+                  secondary: "Manual bias",
                   control: this.stepper("bias"),
                 })
               : nothing}
@@ -801,17 +807,23 @@ export class NibeDashboard extends LitElement {
         : notice({
             message: "Comfort controls are not configured for this card.",
           })}
-      <p class="hint">
+      ${configured
+        ? html`<p class="family-hint">
+            Electrical limits still apply to the heater allowance. The trim is a
+            manual bias for the room-aware controller.
+          </p>`
+        : nothing}
+      <p class="family-hint">
         The house target is an autopilot reference, not a command to set every
         room to the same temperature. Room targets are separate.
       </p>
-      <p class="hint">
+      <p class="family-hint">
         Compressor caps, curve offset and heater permission stay under
         controller ownership. Operating mode and periodic boost remain on the
         pump. Advanced controller tuning is available under Settings > Devices &
         services > NIBE Autopilot > Configure.
       </p>
-      <p class="hint">
+      <p class="family-hint">
         Unavailable controls require an available comfort entity with numeric
         minimum, maximum and step. In read-only mode all card commands are
         disabled.
@@ -870,15 +882,8 @@ export class NibeDashboard extends LitElement {
     }
   }
   private historyPage() {
-    return html`<div class="section-title">
-        <h2>Recent history</h2>
-        ${stateChip({ label: `${this.config?.history_hours ?? 24} hours` })}
-      </div>
-      <p class="hint">
-        Recorded by Home Assistant. Gaps mean missing data, not zero. Tap a
-        sensor in Details for its full history.
-      </p>
-      <div class="history">${this.histories}</div>
+    const hours = this.config?.history_hours ?? 24;
+    return html`${this.histories}
       ${this.historyError
         ? asyncState({
             state: "error",
@@ -894,7 +899,12 @@ export class NibeDashboard extends LitElement {
             })
           : !this.histories.length
             ? asyncState({ state: "loading", message: "Loading history…" })
-            : nothing}`;
+            : nothing}
+      <p class="family-hint">
+        The last ${hours === 1 ? "hour" : `${hours} hours`}, recorded by Home
+        Assistant. Gaps mean missing data, not zero. Tap a sensor in Details for
+        its full history.
+      </p>`;
   }
   protected render() {
     if (!this.config) return nothing;
@@ -904,24 +914,22 @@ export class NibeDashboard extends LitElement {
       ["details", "Details", UI_ICONS.details],
     ];
     return html`<ha-card
-        ><div class="outer">
-          <div class="root">
-            ${this.header()} ${this.notices()}
-            <main class="panel" aria-label=${`${this.page} panel`}>
-              ${this.home()}
-            </main>
-            ${!this.flow.active ? this.feedbackMessage() : nothing}
-            ${navigationTiles({
-              label: "Heat pump sections",
-              items: pages.map(([page, label, icon]) => ({
-                id: page,
-                label,
-                icon,
-                onClick: (event) =>
-                  this.show(page, event.currentTarget as HTMLElement),
-              })),
-            })}
-          </div>
+        ><div class="root">
+          ${this.header()} ${this.notices()}
+          <main class="panel" aria-label=${`${this.page} panel`}>
+            ${this.home()}
+          </main>
+          ${!this.flow.active ? this.feedbackMessage() : nothing}
+          ${navigationTiles({
+            label: "Heat pump sections",
+            items: pages.map(([page, label, icon]) => ({
+              id: page,
+              label,
+              icon,
+              onClick: (event) =>
+                this.show(page, event.currentTarget as HTMLElement),
+            })),
+          })}
         </div></ha-card
       >
       ${this.dialog()}`;

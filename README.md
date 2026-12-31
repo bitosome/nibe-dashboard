@@ -21,11 +21,11 @@ Monitor, blocked and unavailable states are visible. Missing backend data never 
 
 ## What you get
 
-- **Home:** indoor temperature, comfort target, hot-water temperature, whole-circuit electrical input and autopilot master.
+- **Home:** what the pump is doing, indoor temperature with the comfort target, then hot-water temperature, outdoor temperature and whole-circuit electrical input. The header icon lights up while the compressor works, in the colour of the tile it works for: Inside or Hot water.
 - **Rooms:** opens a shared modal with each configured thermostat's current temperature, independent target and heat-request state.
-- **Hot water:** cylinder readings, periodic-boost settings and electric-assistance readings. Open it from the hot-water tile.
+- **Hot water:** cylinder readings, periodic-boost settings, electric-assistance readings and a link to their history. Open it from the hot-water tile.
 - **History:** on-demand, native Home Assistant graphs for temperatures, electrical input and compressor frequency.
-- **Details:** electrical input and controller limits, with heating/source and protection data behind expandable sections.
+- **Details:** electrical input and controller limits, with heating/source and protection data behind expandable sections. Open it from its own tile or from the electrical-input tile.
 - **Comfort settings:** user heater allowance and manual heat trim, accessed through the gear button.
 - **Visual editor:** explicit entity mappings, room selection, controller-health watches and read-only mode.
 
@@ -163,7 +163,7 @@ npm run check
 npm run preview
 ```
 
-Open `http://127.0.0.1:5187`. The preview uses synthetic readings and mocked services only. It offers light/dark, 320-pixel/wide layouts, heating/DHW/standby, alarm 181, missing data, disconnection, service failure and read-only scenarios. Native history is only available inside HA; the preview explains that limitation rather than displaying fabricated history.
+Open `http://127.0.0.1:5187`. The preview uses synthetic readings and mocked services only. It offers light/dark, 320-pixel/wide layouts, heating/DHW/standby/cooling, unmapped readings, alarm 181, missing data, disconnection, service failure and read-only scenarios. Native history is only available inside HA; the preview explains that limitation rather than displaying fabricated history.
 
 The tests exercise the **actual release bundle** against a mocked Home Assistant host. They cover command boundaries, acknowledgements, bounds, failure/offline states, rooms, alarms, native-history lifecycle and editor mappings. Real Home Assistant rendering and physical heat-pump operation still require separately authorized deployment checks.
 
@@ -173,4 +173,4 @@ Rebuild and commit `dist/nibe-dashboard.js` with each source change. CI checks t
 
 MIT. Shared UI components are bundled from `@bitosome/ha-card-ui`, based on Space Hub Card; see [provenance](src/shared/PROVENANCE.md) and [LICENSE](LICENSE). Not an official NIBE product and not a substitute for the pump's safety controls, installer guidance or validated hygiene procedures.
 
-The overview remains on the main card. Rooms, History and Details in the bottom menu open shared modals, with X/Escape dismissal and focus returned to the launcher. Opening a section does not replace the main card or move neighboring dashboard cards.
+The overview remains on the main card. The Rooms, History and Details tiles at the bottom open shared modals, with X/Escape dismissal and focus returned to the launcher. Opening a section does not replace the main card or move neighboring dashboard cards.

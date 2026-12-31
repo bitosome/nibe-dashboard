@@ -2,20 +2,20 @@ import { css } from "lit";
 import {
   familyStyles,
   headerStyles,
-  metricStyles,
-  navigationStyles,
   dialogStyles,
   glowStyles,
   componentStyles,
+  controlStyles,
+  tileStyles,
 } from "@bitosome/ha-card-ui";
 export const cardStyles = [
   familyStyles,
   headerStyles,
-  metricStyles,
-  navigationStyles,
   dialogStyles,
   glowStyles,
   componentStyles,
+  controlStyles,
+  tileStyles,
   css`
     :host {
       color: var(--primary-text-color, #26352f);
@@ -56,8 +56,7 @@ export const cardStyles = [
       cursor: default;
       opacity: 0.45;
     }
-    button:focus-visible,
-    summary:focus-visible {
+    button:focus-visible {
       outline: 3px solid var(--primary-color, var(--status-active-color));
       outline-offset: 3px;
     }
@@ -68,33 +67,22 @@ export const cardStyles = [
       --mdc-icon-size: 22px;
       flex: 0 0 22px;
     }
-    .status-line {
+    .title-row {
       display: flex;
-      align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
-      padding: 4px 8px 8px;
-      font-size: 13px;
+      align-items: center;
+      gap: 6px 8px;
+      min-width: 0;
     }
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--family-muted);
+    /* The state, in the colour of the disc beside it. */
+    .state.heat {
+      --family-tone: var(--status-heat-color);
     }
-    .heat .dot {
-      background: var(--status-heat-color);
+    .state.water {
+      --family-tone: var(--family-active);
     }
-    .water .dot {
-      background: var(--family-active);
-    }
-    .cool .dot {
-      background: var(--status-cool-color);
-    }
-    .outside {
-      color: var(--family-muted);
-      margin-left: auto;
-      font-size: 12px;
+    .state.cool {
+      --family-tone: var(--status-cool-color);
     }
     .panel {
       display: grid;
@@ -109,100 +97,54 @@ export const cardStyles = [
     .family-dialog-body {
       container-type: inline-size;
     }
+    /* The main reading: a tile like the others, larger. */
     .comfort {
-      padding: 16px;
+      padding: 6px 0 12px;
     }
-    .eyebrow {
-      color: var(--family-muted);
-      font-size: 12px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 6px;
+    .comfort.on,
+    .room.on {
+      --secondary-text-color: var(--family-muted-active);
+      background: var(--tile-face-active);
     }
     .comfort-top {
       display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-    }
-    .reading {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin: 12px 0 20px;
-    }
-    .reading strong {
-      font-size: clamp(42px, 12cqw, 56px);
-      line-height: 1;
-      font-weight: 600;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-    }
-    .reading span {
-      color: var(--family-muted);
-      font-size: 23px;
-    }
-    .reading .missing {
-      font-size: 26px;
-      letter-spacing: -0.025em;
-    }
-    .stepper output .family-unavailable {
-      color: var(--family-muted-active);
-      font-weight: 500;
-    }
-    .comfort-footer,
-    .setting-row {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 12px;
     }
-    .setting-copy {
-      min-width: 0;
+    .comfort-top .family-chip {
+      flex: none;
+      margin-inline-end: 12px;
     }
-    .setting-copy strong {
-      font-size: 14px;
-      font-weight: 600;
+    .indoor {
+      --tile-h: 68px;
+      --family-device-icon-size: 32px;
+      --family-device-value-size: 38px;
     }
-    .setting-copy small {
-      display: block;
-      color: var(--family-muted);
-      line-height: 1.5;
+    .indoor .family-device-value {
+      line-height: 1.1;
+    }
+    .indoor .family-device-value small {
+      font-size: 18px;
+    }
+    .comfort .family-control-row {
+      padding: 0 12px;
+    }
+    /* On a phone the name keeps a narrow column, so the stepper stays beside it. */
+    .comfort .family-control-copy,
+    .room .family-control-copy {
+      flex-basis: 80px;
+    }
+    .family-stepper.missing output {
+      padding: 0 4px;
+      color: var(--secondary-text-color);
       font-size: 12px;
-      margin-top: 4px;
-    }
-    .stepper {
-      display: flex;
-      align-items: center;
-      border-radius: 999px;
-      background: var(--disc-rest);
-      padding: 3px;
-      gap: 3px;
-      flex-shrink: 0;
-    }
-    .stepper button {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: var(--family-surface);
-      font-size: 21px;
-    }
-    .stepper output {
-      min-width: 49px;
-      text-align: center;
-      font-size: 14px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums;
+      font-weight: 400;
     }
     .section-title {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 4px 8px 0;
+      padding: 4px 12px 0;
     }
     h2 {
       font-size: 18px;
@@ -211,7 +153,7 @@ export const cardStyles = [
     }
     h3 {
       font-size: 13px;
-      margin: 0 0 12px;
+      margin: 0 0 4px;
       font-weight: 650;
     }
     .hint {
@@ -219,10 +161,11 @@ export const cardStyles = [
       color: var(--family-muted);
       line-height: 1.6;
       margin: 0;
-      padding: 0 8px;
+      padding: 0 12px;
     }
+    /* The text and the discs of all rows start on one line. */
     .group {
-      padding: 18px;
+      padding: 12px 12px 4px;
     }
     .rows {
       display: grid;
@@ -254,112 +197,51 @@ export const cardStyles = [
       overflow-wrap: anywhere;
       max-width: 60%;
     }
-    .room {
-      padding: 16px 18px;
-    }
-    .room-top {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 15px;
-    }
-    .room-top .room-title {
-      flex: 1;
-      min-width: 0;
-      font-size: 14px;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-    }
-    .room-top .room-temp {
-      font-size: 20px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-    }
-    .room-top .room-temp.missing {
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: 0;
-    }
-    .room-state {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--family-muted);
-    }
-    .room-state .dot {
-      width: 5px;
-      height: 5px;
-    }
-    .room.heating .room-state {
-      color: var(--family-heat-text);
-    }
-    .room.heating .dot {
-      background: var(--status-heat-color);
-    }
     .rooms {
       display: grid;
       gap: var(--tile-gap);
     }
+    .room {
+      padding: 10px 12px;
+    }
+    .room.on .family-row-disc {
+      color: var(--icon-on-fill);
+      background: var(--status-heat-color);
+    }
+    .room-temp {
+      display: block;
+      color: var(--primary-text-color);
+      font-size: 18px;
+      font-weight: 600;
+      line-height: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+    .room-temp.missing {
+      color: var(--family-unavailable);
+      font-size: 12px;
+      font-weight: 400;
+    }
     .settings {
       display: grid;
-      gap: 18px;
+      gap: 16px;
+      padding-bottom: 12px;
     }
-    details {
-      padding: 0 8px;
+    .collapsible {
+      padding: 6px 12px;
     }
-    summary {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      cursor: pointer;
-      padding: 11px 0;
-      min-height: 44px;
-      font-size: 13px;
-      font-weight: 600;
-      list-style: none;
+    .collapsible .family-disclosure-toggle {
+      gap: 12px;
+      padding: 0;
     }
-    summary::-webkit-details-marker {
-      display: none;
+    .collapsible h3 {
+      margin-top: 12px;
     }
-    summary ha-icon {
-      color: var(--family-muted);
-      transition: transform 160ms ease;
-    }
-    details[open] > summary ha-icon {
-      transform: rotate(180deg);
+    .collapsible .hint {
+      padding: 8px 0 4px;
     }
     .history {
       display: grid;
       gap: var(--tile-gap);
-    }
-    @container (min-width:600px) {
-      .rooms {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .comfort {
-        padding: 24px;
-      }
-    }
-    @container (max-width:340px) {
-      .comfort {
-        padding: 18px 14px;
-      }
-      .setting-row {
-        flex-wrap: wrap;
-      }
-      .comfort-footer {
-        gap: 6px;
-      }
-      .stepper button {
-        width: 44px;
-      }
-      .stepper output {
-        min-width: 44px;
-      }
     }
     @media (prefers-reduced-motion: reduce) {
       * {

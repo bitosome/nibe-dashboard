@@ -130,6 +130,10 @@ export function priority(entity?: Entity): { label: string; icon: string; tone: 
   if (value === 'COOL' || value === 'COOLING') return { label: 'Cooling your home', icon: 'mdi:snowflake', tone: 'cool' };
   return { label: value ? `Priority: ${entity!.state}` : 'Priority unavailable', icon: 'mdi:heat-pump-outline', tone: 'idle' };
 }
+/** The priority says what the pump works for; a compressor known to stand still is not at work. */
+export function compressorWorks(tone: string, frequency?: Entity): boolean {
+  return tone !== 'idle' && !(available(frequency) && numeric(frequency.state) === 0);
+}
 export function numberBounds(entity?: Entity, climate = false) {
   if (!available(entity)) return undefined;
   const current = numeric(climate ? entity.attributes.temperature : entity.state);

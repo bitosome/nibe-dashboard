@@ -3,9 +3,16 @@ import { customElement, property, state } from "lit/decorators.js";
 import {
   designTokens,
   UI_ICONS,
+  GLOW_COLORS,
   buildGlow,
   tileGlow,
-  actionPill,
+  deviceTile,
+  metricTile,
+  navigationTiles,
+  navigationRow,
+  controlRow,
+  valueStepper,
+  disclosure,
   stateChip,
   notice,
   asyncState,
@@ -21,6 +28,7 @@ import {
   connected,
   controlRoles,
   controller,
+  compressorWorks,
   controlDomain,
   configuredRooms,
   entityId,
@@ -39,6 +47,12 @@ import type { CardConfig, Entity, Hass, HistoryCard, Room } from "./types";
 type MainPage = "home";
 type DialogPage = "history" | "details" | "water" | "settings" | "rooms";
 type Page = MainPage | DialogPage;
+/** The colour of each kind of work: the header disc has it, and the glow of the tile it is for. */
+const WORK_COLORS: Record<string, string> = {
+  heat: "var(--status-heat-color)",
+  water: "var(--family-active)",
+  cool: "var(--status-cool-color)",
+};
 interface Pending {
   id: string;
   expected: number | string;
@@ -53,7 +67,13 @@ export class NibeDashboard extends LitElement {
   @property({ attribute: false }) hass?: Hass;
   @state() private config?: CardConfig;
   @state() private page: MainPage = "home";
-  private flow = new FamilyFlowController<DialogPage>(this);
+  private flow = new FamilyFlowController<DialogPage>(this, {
+    onClose: () => {
+      this.expanded = [];
+    },
+  });
+  /** Open sections of Details; they start closed whenever the page is opened. */
+  @state() private expanded: string[] = [];
   @state() private feedback = "";
   @state() private failed = false;
   @state() private pending?: Pending;
@@ -282,40 +302,26 @@ export class NibeDashboard extends LitElement {
   }
   private stepper(role: Exclude<ControlRole, "autopilot">) {
     const entity = this.entity(role);
-    const writable =
-      this.canWrite(this.roleId(role)) &&
-      !!this.config &&
-      !!controlDomain(this.config, role, this.hass);
     const id = this.roleId(role);
-    return html`<div
-      class="stepper"
-      aria-label=${roles[role][0]}
-      aria-busy=${!!id && this.pending?.id === id ? "true" : "false"}
-    >
-      <button
-        data-adjust=${`${role}-down`}
-        aria-label=${`Decrease ${roles[role][0]}`}
-        ?disabled=${!writable || nextNumber(entity, -1) === undefined}
-        @click=${() => this.adjust(role, -1)}
-      >
-        <ha-icon aria-hidden="true" icon=${UI_ICONS.remove}></ha-icon>
-      </button>
-      <output
-        >${available(entity) && numeric(entity.state) !== undefined
-          ? formatHassNumber(this.hass, entity.state, {
-              maximumFractionDigits: 2,
-            })
-          : this.missingValue()}</output
-      >
-      <button
-        data-adjust=${`${role}-up`}
-        aria-label=${`Increase ${roles[role][0]}`}
-        ?disabled=${!writable || nextNumber(entity, 1) === undefined}
-        @click=${() => this.adjust(role, 1)}
-      >
-        <ha-icon aria-hidden="true" icon=${UI_ICONS.add}></ha-icon>
-      </button>
-    </div>`;
+    const number = available(entity) ? numeric(entity.state) : undefined;
+    return valueStepper({
+      label: roles[role][0],
+      value: this.setpoint(number),
+      disabled:
+        !this.canWrite(id) ||
+        !this.config ||
+        !controlDomain(this.config, role, this.hass),
+      canDecrease: nextNumber(entity, -1) !== undefined,
+      canIncrease: nextNumber(entity, 1) !== undefined,
+      pending: !!id && this.pending?.id === id,
+      onStep: (direction) => this.adjust(role, direction),
+      className: `adjust-${role} ${number === undefined ? "missing" : ""}`,
+    });
+  }
+  private setpoint(value?: number) {
+    return value === undefined
+      ? UNAVAILABLE_TEXT
+      : formatHassNumber(this.hass, value, { maximumFractionDigits: 2 });
   }
   private notices() {
     const alarm = this.entity("alarm");
@@ -405,104 +411,144 @@ export class NibeDashboard extends LitElement {
         })
       : nothing}`;
   }
-  // Visible dash for compact numeric slots; assistive tech hears "Unavailable".
-  private missingValue() {
-    return html`<span class="family-unavailable" aria-hidden="true">—</span
-      ><span class="family-visually-hidden">${UNAVAILABLE_TEXT}</span>`;
+  private work() {
+    const status = priority(this.entity("priority"));
+    return compressorWorks(status.tone, this.entity("frequency"))
+      ? status.tone
+      : undefined;
   }
-  private metric(
-    role: Role,
-    label: string,
-    icon: string,
-    page: Page,
-    digits = 1,
-  ) {
+  private header() {
+    const status = priority(this.entity("priority"));
+    const work = this.work();
+    return html`<header class="family-header">
+      <span
+        class="family-brand ${work ? "on" : ""}"
+        style=${work ? `--family-brand-fill:${WORK_COLORS[work]}` : nothing}
+        ><ha-icon aria-hidden="true" icon="mdi:heat-pump-outline"></ha-icon
+      ></span>
+      <div class="family-identity">
+        <div class="title-row">
+          <h1 class="family-title">${this.config?.title ?? "Heat pump"}</h1>
+          ${stateChip({
+            label: status.label,
+            tone: status.tone === "idle" ? "neutral" : "accent",
+            className: `state ${status.tone}`,
+          })}
+        </div>
+        <div class="family-subtitle">
+          ${this.config?.subtitle ?? "NIBE / room-aware comfort"}
+        </div>
+      </div>
+      <button
+        class="family-icon-button"
+        data-page="settings"
+        aria-label="Settings"
+        title="Settings"
+        aria-haspopup="dialog"
+        @click=${(event: MouseEvent) =>
+          this.show("settings", event.currentTarget as HTMLElement)}
+      >
+        <ha-icon aria-hidden="true" icon=${UI_ICONS.settings}></ha-icon>
+      </button>
+    </header>`;
+  }
+  private metric(options: {
+    role: Role;
+    label: string;
+    icon: string;
+    digits?: number;
+    /** The page behind the tile; without one it only shows the reading. */
+    page?: Page;
+    /** The compressor works for what is measured here. */
+    on?: boolean;
+  }) {
+    const { role, label, digits = 1, page, on } = options;
     const entity = this.entity(role);
+    const configured = !!this.roleId(role);
     const number = available(entity) ? numeric(entity.state) : undefined;
-    const unit = String(entity?.attributes.unit_of_measurement ?? "");
-    return html`<button
-      class="surface metric family-surface family-metric"
-      data-page=${page}
-      aria-label=${`${label}: ${this.value(role, digits)}. Open details`}
-      aria-haspopup="dialog"
-      @click=${(event: MouseEvent) =>
-        this.show(page, event.currentTarget as HTMLElement)}
-    >
-      <span class="metric-top family-metric-top"
-        ><ha-icon aria-hidden="true" icon=${icon}></ha-icon
-        ><ha-icon
-          aria-hidden="true"
-          class="arrow family-metric-trailing"
-          icon=${UI_ICONS.next}
-        ></ha-icon
-        ><span class="metric-label family-metric-label">${label}</span></span
-      >
-      <strong
-        class=${`family-metric-value ${number === undefined ? "missing" : ""}`}
-        >${number === undefined
-          ? this.value(role, digits)
-          : formatReading(this.hass, number, digits)}${number !== undefined &&
-        unit
-          ? html`<small> ${unit}</small>`
-          : nothing}</strong
-      >
-    </button>`;
+    const spoken = `${label}: ${this.value(role, digits)}${on ? ", heating now" : ""}`;
+    return html`<div class="family-tile-wrap" data-metric=${role}>
+      ${tileGlow(buildGlow(GLOW_COLORS.active, "static", on))}
+      ${metricTile({
+        label,
+        icon: options.icon,
+        value: !configured
+          ? ""
+          : number === undefined
+            ? String(entity?.state)
+            : formatReading(this.hass, number, digits),
+        unit: configured
+          ? String(entity?.attributes.unit_of_measurement ?? "")
+          : undefined,
+        available: !configured || available(entity),
+        note: configured ? undefined : NOT_CONFIGURED_TEXT,
+        on,
+        activeTone: "active",
+        ariaLabel: page && `${spoken}. Open details`,
+        hasPopup: page && "dialog",
+        onClick:
+          page &&
+          ((event) => this.show(page, event.currentTarget as HTMLElement)),
+      })}
+    </div>`;
   }
   private home() {
-    const status = priority(this.entity("priority"));
+    const work = this.work();
+    const heating = work === "heat";
     const indoor = this.entity("indoor");
     const n = available(indoor) ? numeric(indoor.state) : undefined;
-    const glow = buildGlow(
-      {
-        weak: "color-mix(in srgb,var(--status-heat-color) 7%,transparent)",
-        strong: "color-mix(in srgb,var(--status-heat-color) 10%,transparent)",
-      },
-      "static",
-      status.tone === "heat",
-    );
-    return html`<div class="tile-wrap">
-        ${tileGlow(glow)}
-        <section class="surface family-surface comfort">
+    return html`<div class="family-tile-wrap">
+        ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
+        <section class="family-surface comfort ${heating ? "on" : ""}">
           <div class="comfort-top">
-            <span class="eyebrow">Inside</span>${this.config?.read_only
+            ${deviceTile({
+              name: "Inside",
+              icon: "mdi:home-thermometer-outline",
+              value:
+                n === undefined
+                  ? undefined
+                  : formatHassNumber(this.hass, n, { digits: 1 }),
+              unit: String(indoor?.attributes.unit_of_measurement ?? ""),
+              unavailable: n === undefined,
+              on: heating,
+              tone: "heat",
+              className: "indoor",
+            })}${this.config?.read_only
               ? stateChip({ label: "Read only" })
               : nothing}
           </div>
-          <div class="reading">
-            <strong class=${n === undefined ? "missing family-unavailable" : ""}
-              >${formatHassNumber(this.hass, n, { digits: 1 })}</strong
-            >${n !== undefined
-              ? html`<span
-                  >${String(indoor?.attributes.unit_of_measurement ?? "")}</span
-                >`
-              : nothing}
-          </div>
           ${this.roleId("target")
-            ? html`<div class="comfort-footer">
-                <div class="setting-copy">
-                  <strong>Comfort target</strong
-                  ><small>Autopilot reference</small>
-                </div>
-                ${this.stepper("target")}
-              </div>`
+            ? controlRow({
+                label: "Comfort target",
+                secondary: "Autopilot reference",
+                control: this.stepper("target"),
+              })
             : nothing}
         </section>
       </div>
-      <div class="metrics family-metrics">
-        ${this.metric(
-          "hot_water",
-          "Hot water",
-          "mdi:water-thermometer",
-          "water",
-        )}
-        ${this.metric(
-          "circuit_power",
-          "Electrical input",
-          "mdi:flash-outline",
-          "details",
-          2,
-        )}
-      </div> `;
+      <div class="family-tile-grid">
+        ${this.metric({
+          role: "hot_water",
+          label: "Hot water",
+          icon: "mdi:water-thermometer",
+          page: "water",
+          on: work === "water",
+        })}
+        ${this.roleId("outdoor")
+          ? this.metric({
+              role: "outdoor",
+              label: "Outside",
+              icon: "mdi:thermometer",
+            })
+          : nothing}
+        ${this.metric({
+          role: "circuit_power",
+          label: "Electrical input",
+          icon: "mdi:flash-outline",
+          digits: 2,
+          page: "details",
+        })}
+      </div>`;
   }
   private roomCard(room: Room) {
     const entity = this.hass?.states[room.entity];
@@ -514,73 +560,47 @@ export class NibeDashboard extends LitElement {
     const target = valid ? numeric(entity.attributes.temperature) : undefined;
     const name =
       room.name ?? String(entity?.attributes.friendly_name ?? room.entity);
-    const enabled = this.canWrite(room.entity) && entity?.state !== "off";
-    return html`<section
-      class="surface family-surface room ${heating ? "heating" : ""}"
-      data-room=${room.entity}
-    >
-      <div class="room-top">
-        <span class="room-title">${name}</span>${current === undefined
-          ? html`<span class="room-temp missing family-unavailable"
-              >${UNAVAILABLE_TEXT}</span
-            >`
-          : html`<span class="room-temp"
-              >${formatHassNumber(this.hass, current, { digits: 1 })}<span
-                class="room-unit"
-                >°</span
-              ></span
-            >`}
-      </div>
-      <div class="comfort-footer">
-        <span class="room-state"
-          ><span class="dot"></span>${!valid
-            ? "Unavailable"
-            : heating
-              ? "Heat requested"
-              : entity.state === "off"
-                ? "Off"
-                : entity.attributes.hvac_action === "idle"
-                  ? "Satisfied"
-                  : String(
-                      entity.attributes.hvac_action ?? "State unknown",
-                    )}</span
-        >
-        <div
-          class="stepper"
-          aria-label=${`${name} target`}
-          aria-busy=${this.pending?.id === room.entity ? "true" : "false"}
-        >
-          <button
-            data-room-adjust="down"
-            aria-label=${`Decrease ${name} target`}
-            ?disabled=${!enabled || nextNumber(entity, -1, true) === undefined}
-            @click=${() => this.adjustRoom(room, -1)}
-          >
-            <ha-icon
-              aria-hidden="true"
-              icon=${UI_ICONS.remove}
-            ></ha-icon></button
-          ><output aria-label=${`${name} target`}
-            >${target === undefined
-              ? this.missingValue()
-              : formatHassNumber(this.hass, target, {
-                  maximumFractionDigits: 2,
-                })}</output
-          ><button
-            data-room-adjust="up"
-            aria-label=${`Increase ${name} target`}
-            ?disabled=${!enabled || nextNumber(entity, 1, true) === undefined}
-            @click=${() => this.adjustRoom(room, 1)}
-          >
-            <ha-icon aria-hidden="true" icon=${UI_ICONS.add}></ha-icon>
-          </button>
-        </div>
-      </div>
-    </section>`;
+    const state = !valid
+      ? undefined
+      : heating
+        ? "Heat requested"
+        : entity.state === "off"
+          ? "Off"
+          : entity.attributes.hvac_action === "idle"
+            ? "Satisfied"
+            : String(entity.attributes.hvac_action ?? "State unknown");
+    return html`<div class="family-tile-wrap" data-room=${room.entity}>
+      ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
+      ${controlRow({
+        className: `family-surface room ${heating ? "on" : ""}`,
+        label: name,
+        icon: valid
+          ? String(entity.attributes.icon ?? "mdi:thermostat")
+          : "mdi:alert-circle-outline",
+        tone: valid ? "neutral" : "error",
+        secondary: html`<span
+            class="room-temp ${current === undefined ? "missing" : ""}"
+            >${current === undefined
+              ? UNAVAILABLE_TEXT
+              : html`${formatHassNumber(this.hass, current, {
+                    digits: 1,
+                  })}<span class="room-unit">°</span>`}</span
+          >${state ? html`<span class="room-state">${state}</span>` : nothing}`,
+        control: valueStepper({
+          label: `${name} target`,
+          value: this.setpoint(target),
+          disabled: !this.canWrite(room.entity) || entity?.state === "off",
+          canDecrease: nextNumber(entity, -1, true) !== undefined,
+          canIncrease: nextNumber(entity, 1, true) !== undefined,
+          pending: this.pending?.id === room.entity,
+          className: target === undefined ? "missing" : "",
+          onStep: (direction) => this.adjustRoom(room, direction),
+        }),
+      })}
+    </div>`;
   }
   private roomsPage() {
-    return html`<div class="section-title"><h2>Room comfort</h2></div>
-      <p class="hint">
+    return html`<p class="hint">
         Each room keeps its own target. A heat request indicates relay demand,
         not confirmed valve position or water flow.
       </p>
@@ -609,23 +629,42 @@ export class NibeDashboard extends LitElement {
         </button>`
       : html`<div class="data-row">${content}</div>`;
   }
-  private group(title: string, keys: Role[]) {
+  private rows(title: string, keys: Role[]) {
     if (!keys.some((role) => this.roleId(role))) return nothing;
-    return html`<section class="surface family-surface group">
-      <h3>${title}</h3>
-      <div class="rows">${keys.map((role) => this.row(role))}</div>
-    </section>`;
+    return html`<h3>${title}</h3>
+      <div class="rows">${keys.map((role) => this.row(role))}</div>`;
+  }
+  private group(title: string, keys: Role[]) {
+    const rows = this.rows(title, keys);
+    return rows === nothing
+      ? nothing
+      : html`<section class="family-surface group">${rows}</section>`;
+  }
+  /** Technical readings stay closed until they are asked for. */
+  private section(label: string, icon: string, content: () => unknown) {
+    const expanded = this.expanded.includes(label);
+    return html`<div class="family-surface group collapsible">
+      ${disclosure({
+        label,
+        icon,
+        expanded,
+        onToggle: () => {
+          this.expanded = expanded
+            ? this.expanded.filter((open) => open !== label)
+            : [...this.expanded, label];
+        },
+        content: expanded ? content() : nothing,
+      })}
+    </div>`;
   }
   private waterPage() {
-    return html`<div class="section-title">
-        <h2>Hot water</h2>
-        ${actionPill({
-          label: "View history",
-          icon: UI_ICONS.history,
-          onClick: () => this.show("history"),
-        })}
-      </div>
-      ${this.group("Cylinder", ["hot_water", "tank_top"])}
+    return html`${this.group("Cylinder", ["hot_water", "tank_top"])}
+      ${navigationRow({
+        label: "View history",
+        icon: UI_ICONS.history,
+        hasPopup: false,
+        onClick: () => this.show("history"),
+      })}
       ${this.group("Periodic boost", [
         "periodic_enabled",
         "periodic_interval",
@@ -648,6 +687,7 @@ export class NibeDashboard extends LitElement {
       </p>`;
   }
   private detailsPage() {
+    const watched = this.config?.watch_automations ?? [];
     return html`<div class="section-title">
         <h2>Behind the scenes</h2>
         ${stateChip({ label: "Read only" })}
@@ -671,90 +711,91 @@ export class NibeDashboard extends LitElement {
         "frequency_limit",
         "ready_zones",
       ])}
-      <details>
-        <summary>
-          <span>Heating circuit &amp; source</span
-          ><ha-icon aria-hidden="true" icon=${UI_ICONS.expand}></ha-icon>
-        </summary>
-        ${this.group("Heating", [
-          "supply",
-          "return",
-          "supply_target",
-          "supply_ceiling",
-          "offset",
-          "degree_minutes",
-          "pump_speed",
-        ])}${this.group("Ground source", [
-          "brine_in",
-          "brine_out",
-          "brine_speed",
-        ])}
-        <p class="hint">
-          The supply setting is a target ceiling, not a physical temperature
-          cutoff. A frequency cap is permission, not actual speed.
-        </p>
-      </details>
-      <details>
-        <summary>
-          <span>Protection &amp; controller status</span
-          ><ha-icon aria-hidden="true" icon=${UI_ICONS.expand}></ha-icon>
-        </summary>
-        ${this.group("Protection", [
-          "alarm",
-          "hot_gas",
-          "condenser",
-          "warm_guard",
-          "global_hold",
-          "condenser_hold",
-        ])}
-        <p class="hint">
-          Hold timestamps are shown as reported by Home Assistant. Condenser
-          space-heating holds and global fault holds have different scope;
-          neither is hardware protection.
-        </p>
-        ${(this.config?.watch_automations ?? []).map(
-          (id) =>
-            html`<div class="data-row">
-              <span
-                >${String(
-                  this.hass?.states[id]?.attributes.friendly_name ?? id,
-                )}</span
-              ><b>${this.hass?.states[id]?.state ?? UNAVAILABLE_TEXT}</b>
-            </div>`,
-        )}
-      </details>`;
+      ${this.section(
+        "Heating circuit & source",
+        "mdi:heating-coil",
+        () =>
+          html`${this.rows("Heating", [
+              "supply",
+              "return",
+              "supply_target",
+              "supply_ceiling",
+              "offset",
+              "degree_minutes",
+              "pump_speed",
+            ])}${this.rows("Ground source", [
+              "brine_in",
+              "brine_out",
+              "brine_speed",
+            ])}
+            <p class="hint">
+              The supply setting is a target ceiling, not a physical temperature
+              cutoff. A frequency cap is permission, not actual speed.
+            </p>`,
+      )}
+      ${this.section(
+        "Protection & controller status",
+        "mdi:shield-outline",
+        () =>
+          html`${this.rows("Protection", [
+              "alarm",
+              "hot_gas",
+              "condenser",
+              "warm_guard",
+              "global_hold",
+              "condenser_hold",
+            ])}
+            <p class="hint">
+              Hold timestamps are shown as reported by Home Assistant. Condenser
+              space-heating holds and global fault holds have different scope;
+              neither is hardware protection.
+            </p>
+            ${watched.length
+              ? html`<h3>Controller automations</h3>
+                  <div class="rows">
+                    ${watched.map(
+                      (id) =>
+                        html`<div class="data-row">
+                          <span
+                            >${String(
+                              this.hass?.states[id]?.attributes.friendly_name ??
+                                id,
+                            )}</span
+                          ><b
+                            >${this.hass?.states[id]?.state ??
+                            UNAVAILABLE_TEXT}</b
+                          >
+                        </div>`,
+                    )}
+                  </div>`
+              : nothing}`,
+      )}`;
   }
   private settingsPage() {
     const configured = !!this.roleId("heater_cap") || !!this.roleId("bias");
     return html`${configured
         ? html`<section
-            class="surface family-surface group settings"
+            class="family-surface group settings"
             aria-label="Comfort settings"
           >
             ${this.roleId("heater_cap")
-              ? html`<div class="setting-row">
-                  <div class="setting-copy">
-                    <strong>Heater allowance</strong
-                    ><small
-                      >User cap, in
-                      ${String(
-                        this.entity("heater_cap")?.attributes
-                          .unit_of_measurement ?? "kW",
-                      )}.
-                      Electrical limits still apply.</small
-                    >
-                  </div>
-                  ${this.stepper("heater_cap")}
-                </div>`
+              ? controlRow({
+                  label: "Heater allowance",
+                  icon: "mdi:radiator",
+                  secondary: `User cap, in ${String(
+                    this.entity("heater_cap")?.attributes.unit_of_measurement ??
+                      "kW",
+                  )}. Electrical limits still apply.`,
+                  control: this.stepper("heater_cap"),
+                })
               : nothing}
             ${this.roleId("bias")
-              ? html`<div class="setting-row">
-                  <div class="setting-copy">
-                    <strong>Heating trim</strong
-                    ><small>Manual bias for the room-aware controller.</small>
-                  </div>
-                  ${this.stepper("bias")}
-                </div>`
+              ? controlRow({
+                  label: "Heating trim",
+                  icon: "mdi:tune-variant",
+                  secondary: "Manual bias for the room-aware controller.",
+                  control: this.stepper("bias"),
+                })
               : nothing}
           </section>`
         : notice({
@@ -857,7 +898,6 @@ export class NibeDashboard extends LitElement {
   }
   protected render() {
     if (!this.config) return nothing;
-    const status = priority(this.entity("priority"));
     const pages: [Page, string, string][] = [
       ["rooms", "Rooms", "mdi:floor-plan"],
       ["history", "History", UI_ICONS.history],
@@ -866,63 +906,21 @@ export class NibeDashboard extends LitElement {
     return html`<ha-card
         ><div class="outer">
           <div class="root">
-            <header class="top family-header">
-              <span class="brand family-brand"
-                ><ha-icon
-                  aria-hidden="true"
-                  icon="mdi:heat-pump-outline"
-                ></ha-icon
-              ></span>
-              <div class="identity family-identity">
-                <h1 class="family-title">
-                  ${this.config.title ?? "Heat pump"}
-                </h1>
-                <div class="subtitle family-subtitle">
-                  ${this.config.subtitle ?? "NIBE / room-aware comfort"}
-                </div>
-              </div>
-              <button
-                class="icon-button family-icon-button"
-                data-page="settings"
-                aria-label="Settings"
-                title="Settings"
-                aria-haspopup="dialog"
-                @click=${(event: MouseEvent) =>
-                  this.show("settings", event.currentTarget as HTMLElement)}
-              >
-                <ha-icon aria-hidden="true" icon=${UI_ICONS.settings}></ha-icon>
-              </button>
-            </header>
-            <div class="status-line ${status.tone}">
-              <span class="dot"></span
-              ><span>${status.label}</span>${this.roleId("outdoor")
-                ? html`<span class="outside"
-                    >Outside ${this.value("outdoor")}</span
-                  >`
-                : nothing}
-            </div>
-            ${this.notices()}
+            ${this.header()} ${this.notices()}
             <main class="panel" aria-label=${`${this.page} panel`}>
               ${this.home()}
             </main>
             ${!this.flow.active ? this.feedbackMessage() : nothing}
-            <nav
-              class="family-navigation"
-              aria-label="Heat pump sections"
-              style=${`--family-nav-columns:${pages.length}`}
-            >
-              ${pages.map(
-                ([page, label, icon]) =>
-                  html`<button
-                    data-nav=${page}
-                    aria-haspopup="dialog"
-                    @click=${(event: MouseEvent) =>
-                      this.show(page, event.currentTarget as HTMLElement)}
-                  >
-                    <ha-icon aria-hidden="true" icon=${icon}></ha-icon>${label}
-                  </button>`,
-              )}
-            </nav>
+            ${navigationTiles({
+              label: "Heat pump sections",
+              items: pages.map(([page, label, icon]) => ({
+                id: page,
+                label,
+                icon,
+                onClick: (event) =>
+                  this.show(page, event.currentTarget as HTMLElement),
+              })),
+            })}
           </div>
         </div></ha-card
       >

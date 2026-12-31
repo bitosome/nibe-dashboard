@@ -22,7 +22,10 @@ async function fixture({ config = {}, states = {}, service, online = true } = {}
 }
 async function change(card, patch) { card.hass = { ...card.hass, states: { ...card.hass.states, ...patch } }; await settle(card); }
 async function nav(card, page) { query(card, `[data-nav="${page}"]`).click(); await settle(card); }
-async function page(card, page) { query(card, `[data-page="${page}"]`).click(); await settle(card); }
+const launchers = { water: '[data-metric="hot_water"] button', details: '[data-metric="circuit_power"] button', settings: '[data-page="settings"]' };
+async function page(card, page) { query(card, launchers[page]).click(); await settle(card); }
+const chip = card => query(card, 'header .family-chip');
+const steps = (card, where = '') => { const found = [...root(card).querySelectorAll(`${where} [data-step]`)]; assert.ok(found.length); return found; };
 afterEach(() => { for (const child of [...document.body.children]) child.remove(); delete window.loadCardHelpers; mock.timers.reset(); });
 after(async () => { await browser.happyDOM.abort(); browser.close(); });
 
@@ -37,7 +40,7 @@ test('registers HACS picker metadata and supports standard HA layout APIs', asyn
 test('integration mappings use native comfort controls, not legacy helpers', async () => {
   const { card, calls } = await fixture({ config: { ...integrationConfig, rooms: undefined }, states: integrationStates() });
   assert.match(text(card), /Monitor only/);
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   assert.deepEqual(calls, [{ domain: 'number', action: 'set_value', data: { entity_id: 'number.comfort', value: 23 } }]);
   await change(card, { 'number.comfort': state(23, { min: 18, max: 30, step: .5, nibe_autopilot_control: 'comfort_target' }) });
   assert.equal(query(card, '[data-action="autopilot"]'), null);
@@ -47,7 +50,7 @@ test('selected integration supplies only its configured rooms unless explicitly 
   const { card, calls } = await fixture({ config: { ...integrationConfig, rooms: undefined }, states: integrationStates('active') });
   await nav(card, 'rooms');
   assert.equal(root(card).querySelectorAll('[data-room]').length, 2);
-  query(card, '[data-room="climate.bedroom"] [data-room-adjust="up"]').click(); await settle(card);
+  query(card, '[data-room="climate.bedroom"] [data-step="up"]').click(); await settle(card);
   assert.equal(calls[0].data.entity_id, 'climate.bedroom');
   card.setConfig({ ...integrationConfig, rooms: [] }); await settle(card);
   assert.equal(root(card).querySelectorAll('[data-room]').length, 0);
@@ -56,7 +59,7 @@ test('unavailable or unmarked backend never falls back to legacy comfort helpers
   for (const backend of [state('unavailable'), state('active')]) {
     const { card, calls } = await fixture({ config: integrationConfig, states: { ...integrationStates(), 'sensor.controller_status': backend } });
     assert.match(text(card), /Controller unavailable/);
-    assert.equal(query(card, '[data-adjust="target-up"]'), null);
+    assert.equal(query(card, '.adjust-target [data-step="up"]'), null);
     assert.equal(query(card, '[data-action="autopilot"]'), null);
     assert.equal(calls.length, 0);
     card.remove();
@@ -64,12 +67,12 @@ test('unavailable or unmarked backend never falls back to legacy comfort helpers
 });
 test('native controls require both the controller binding and correct role marker', async () => {
   const { card, calls } = await fixture({ config: { ...integrationConfig, entities: { target: 'number.heat_offset_s1_47011' } }, states: { ...integrationStates(), 'number.heat_offset_s1_47011': state(0, { min: -10, max: 10, step: 1 }) } });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
-  query(card, '[data-adjust="target-up"]').click();
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
+  query(card, '.adjust-target [data-step="up"]').click();
   card.adjust('target', 1);
   card.setConfig(integrationConfig);
   await change(card, { 'number.comfort': state(22.5, { min: 18, max: 30, step: .5, nibe_autopilot_control: 'heater_cap' }) });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
   assert.equal(calls.length, 0);
 });
 test('blocked controller is visible and does not misreport stopped YAML as a failure', async () => {
@@ -83,7 +86,7 @@ test('blocked controller is visible and does not misreport stopped YAML as a fai
 });
 test('native controls also honor read-only mode', async () => {
   const { card, calls } = await fixture({ config: { ...integrationConfig, read_only: true }, states: integrationStates() });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
   card.adjust('target', 1);
   assert.equal(query(card, '[data-action="autopilot"]'), null);
   assert.equal(calls.length, 0);
@@ -100,7 +103,7 @@ test('native editor offers only controller-bound comfort numbers, not raw regist
 test('daily view is compact and only opening pages never writes', async () => {
   const { card, calls } = await fixture();
   assert.match(text(card), /22\.3/);
-  assert.match(text(card), /0\.86 kW/);
+  assert.match(text(card), /0\.86\s*kW/);
   assert.doesNotMatch(query(card, 'main').textContent, /Degree minutes|Condenser|COP/);
   await page(card, 'water'); await nav(card, 'rooms'); await nav(card, 'details'); await page(card, 'settings');
   assert.equal(calls.length, 0);
@@ -118,27 +121,27 @@ test('rejects raw pump register targets and invalid config', () => {
 });
 test('null mappings hide controls without silently restoring defaults', async () => {
   const { card } = await fixture({ config: { entities: { target: null, autopilot: null, outdoor: null } } });
-  assert.equal(query(card, '[data-adjust="target-up"]'), null);
+  assert.equal(query(card, '.adjust-target [data-step="up"]'), null);
   assert.equal(query(card, '[data-action="autopilot"]'), null);
   assert.doesNotMatch(text(card), /Outside/);
 });
 test('target increment writes only its helper and waits for entity acknowledgement', async () => {
   const { card, calls } = await fixture();
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   assert.deepEqual(calls, [{ domain: 'input_number', action: 'set_value', data: { entity_id: 'input_number.indoor_target_temperature', value: 23 } }]);
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
   assert.match(text(card), /Waiting for the entity/);
-  query(card, '[data-adjust="target-up"]').click(); assert.equal(calls.length, 1);
+  query(card, '.adjust-target [data-step="up"]').click(); assert.equal(calls.length, 1);
   await change(card, { 'sensor.unrelated': state(4) });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
   await change(card, { 'input_number.indoor_target_temperature': state(23, { min: 18, max: 30, step: .5 }) });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, false);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, false);
   assert.match(text(card), /Setting updated in Home Assistant/);
 });
 test('state arriving before service response does not prematurely confirm', async () => {
   let resolve;
   const { card } = await fixture({ service: () => new Promise(r => { resolve = r; }) });
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   await change(card, { 'input_number.indoor_target_temperature': state(23, { min: 18, max: 30, step: .5 }) });
   assert.match(text(card), /Sending setting/);
   resolve(); await settle(card);
@@ -152,45 +155,45 @@ test('autopilot is status-only and the card cannot disable it', async () => {
 test('heater allowance and trim use separate input_number helpers', async () => {
   const { card, calls } = await fixture();
   await page(card, 'settings');
-  query(card, '[data-adjust="heater_cap-down"]').click(); await settle(card);
+  query(card, '.adjust-heater_cap [data-step="down"]').click(); await settle(card);
   assert.deepEqual(calls[0], { domain: 'input_number', action: 'set_value', data: { entity_id: 'input_number.nibe_max_add_heat_kw', value: 2.5 } });
   await change(card, { 'input_number.nibe_max_add_heat_kw': state(2.5, { min: 0, max: 6, step: .5 }) });
-  query(card, '[data-adjust="bias-down"]').click(); await settle(card);
+  query(card, '.adjust-bias [data-step="down"]').click(); await settle(card);
   assert.equal(calls[1].data.entity_id, 'input_number.nibe_heat_bias');
   assert.equal(calls[1].data.value, -.5);
 });
 test('bounds clamp the final step and disable at both endpoints', async () => {
   const { card, calls } = await fixture({ states: { 'input_number.indoor_target_temperature': state(29.8, { min: 18, max: 30, step: .5 }) } });
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   assert.equal(calls[0].data.value, 30);
   await change(card, { 'input_number.indoor_target_temperature': state(30, { min: 18, max: 30, step: .5 }) });
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
   await change(card, { 'input_number.indoor_target_temperature': state(18, { min: 18, max: 30, step: .5 }) });
-  assert.equal(query(card, '[data-adjust="target-down"]').disabled, true);
+  assert.equal(query(card, '.adjust-target [data-step="down"]').disabled, true);
 });
 test('malformed bounds and unavailable numeric values disable writes', async () => {
   for (const entity of [state('unavailable'), state('unknown'), state(''), state('NaN'), state('Infinity'), state(22, { min: 18, max: 30 }), state(22, { min: null, max: 30, step: .5 }), state(22, { min: 18, max: 30, step: 0 }), state(35, { min: 18, max: 30, step: .5 })]) {
     const { card, calls } = await fixture({ states: { 'input_number.indoor_target_temperature': entity } });
-    assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
-    query(card, '[data-adjust="target-up"]').click(); assert.equal(calls.length, 0);
+    assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
+    query(card, '.adjust-target [data-step="up"]').click(); assert.equal(calls.length, 0);
     card.remove();
   }
 });
 test('unavailable sensor readings do not become zero', async () => {
   const { card } = await fixture({ states: { 'sensor.home_temperature_average': state('unavailable'), 'sensor.nibe_circuit_input_power_kw': state('unknown') } });
-  assert.match(query(card, '.reading').textContent, /Unavailable/);
-  assert.match(query(card, '[data-page="details"]').textContent, /Unavailable/);
-  assert.doesNotMatch(query(card, '[data-page="details"]').textContent, /0 kW/);
+  assert.match(query(card, '.indoor').textContent, /Unavailable/);
+  assert.match(query(card, launchers.details).textContent, /Unavailable/);
+  assert.doesNotMatch(query(card, launchers.details).textContent, /0 kW/);
 });
 test('offline and read-only modes disable every command without hiding telemetry', async () => {
   for (const options of [{ online: false }, { config: { read_only: true } }]) {
     const { card, calls } = await fixture(options);
-    assert.equal(query(card, '[data-adjust="target-up"]').disabled, true);
+    assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, true);
     assert.equal(query(card, '[data-action="autopilot"]'), null);
     await nav(card, 'rooms');
-    assert.ok([...root(card).querySelectorAll('[data-room-adjust]')].every(b => b.disabled));
+    assert.ok(steps(card, 'dialog [data-room]').every(b => b.disabled));
     await page(card, 'settings');
-    assert.ok([...root(card).querySelectorAll('[data-adjust]')].every(b => b.disabled));
+    assert.ok(steps(card, 'dialog').every(b => b.disabled));
     assert.equal(calls.length, 0); card.remove();
   }
 });
@@ -224,31 +227,31 @@ test('priority supports HEAT, HEATING and DHW without mistaking standby for acti
   const { card } = await fixture();
   for (const [raw, label] of [['HEAT', 'Heating your home'], ['HEATING', 'Heating your home'], ['HOT WATER', 'Heating hot water'], ['OFF', 'On standby'], ['unknown', 'Priority unavailable']]) {
     await change(card, { 'sensor.prio_43086': state(raw) });
-    assert.ok(query(card, '.status-line').textContent.includes(label));
+    assert.equal(chip(card).textContent.trim(), label);
   }
 });
 test('room adjustments preserve individual targets and never switch mode', async () => {
   const { card, calls } = await fixture(); await nav(card, 'rooms');
-  query(card, '[data-room="climate.bedroom"] [data-room-adjust="up"]').click(); await settle(card);
+  query(card, '[data-room="climate.bedroom"] [data-step="up"]').click(); await settle(card);
   assert.deepEqual(calls, [{ domain: 'climate', action: 'set_temperature', data: { entity_id: 'climate.bedroom', temperature: 21.5 } }]);
   assert.match(text(card), /relay demand, not confirmed valve position/);
 });
 test('off, unsupported and incomplete thermostats cannot be adjusted', async () => {
   for (const entity of [state('off', { min_temp: 10, max_temp: 30, target_temp_step: .5, temperature: 21, supported_features: 1 }), state('heat', { min_temp: 10, max_temp: 30, temperature: 21, supported_features: 1 }), state('heat', { min_temp: 10, max_temp: 30, target_temp_step: .5, temperature: 21, supported_features: 0 })]) {
     const { card } = await fixture({ states: { 'climate.bedroom': entity } }); await nav(card, 'rooms');
-    assert.equal(query(card, '[data-room="climate.bedroom"] [data-room-adjust="up"]').disabled, true); card.remove();
+    assert.equal(query(card, '[data-room="climate.bedroom"] [data-step="up"]').disabled, true); card.remove();
   }
 });
 test('service failures are visible and release pending controls', async () => {
   const { card } = await fixture({ service: async () => { throw new Error('Permission denied'); } });
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   assert.match(text(card), /Setting failed: Permission denied/);
-  assert.equal(query(card, '[data-adjust="target-up"]').disabled, false);
+  assert.equal(query(card, '.adjust-target [data-step="up"]').disabled, false);
 });
 test('unacknowledged writes time out without retrying', async () => {
   mock.timers.enable({ apis: ['setTimeout'] });
   const { card, calls } = await fixture();
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   mock.timers.tick(15001); await settle(card);
   assert.match(text(card), /No confirmation received/);
   assert.equal(calls.length, 1);
@@ -256,7 +259,7 @@ test('unacknowledged writes time out without retrying', async () => {
 test('config changes invalidate pending response callbacks', async () => {
   let resolve;
   const { card } = await fixture({ service: () => new Promise(r => { resolve = r; }) });
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
   card.setConfig({ ...mockConfig, title: 'Reconfigured' }); await settle(card);
   resolve(); await settle(card);
   assert.doesNotMatch(text(card), /Request accepted|Sending setting|Setting updated/);
@@ -336,8 +339,8 @@ test('shared navigation remains descriptive and never sends equipment commands',
   const {card,calls}=await fixture();
   assert.equal(query(card,'[data-nav="home"]'),null);
   assert.equal(card.shadowRoot.querySelectorAll('[data-nav]').length,3);
-  assert.equal(query(card,'[data-nav="history"] ha-icon').getAttribute('icon'),'mdi:history');
-  assert.equal(query(card,'[data-nav="details"] ha-icon').getAttribute('icon'),'mdi:information-outline');
+  assert.equal(query(card,'[data-nav="history"] ha-icon').icon,'mdi:history');
+  assert.equal(query(card,'[data-nav="details"] ha-icon').icon,'mdi:information-outline');
   for(const page of ['rooms','history','details']) await nav(card,page);
   assert.equal(calls.length,0);
 });
@@ -399,7 +402,7 @@ test('one canonical settings launcher and modal-aware metrics send no navigation
   const {card,calls}=await fixture();
   assert.equal(root(card).querySelectorAll('[aria-label="Settings"]').length,1);
   assert.equal(query(card,'[aria-label="Settings"] ha-icon').getAttribute('icon'),'mdi:cog-outline');
-  const metric=query(card,'button.metric[data-page="water"]');
+  const metric=query(card,launchers.water);
   assert.equal(metric.getAttribute('aria-haspopup'),'dialog');
   assert.equal(metric.hasAttribute('aria-expanded'),false);
   metric.click();await settle(card);
@@ -479,16 +482,30 @@ test('history separates loading, not-configured and failed states with one share
   assert.equal(query(other.card, 'dialog .history').children.length, 1);
   assert.equal(query(other.card, 'dialog .family-async-state'), null);
 });
-test('details use the shared read-only chip and MDI disclosure chevrons', async () => {
+test('details keep technical sections closed until asked, and close them again with the page', async () => {
   const { card } = await fixture(); await nav(card, 'details');
   assert.equal(query(card, 'dialog .section-title .family-chip').textContent.trim(), 'Read only');
-  const chevrons = [...root(card).querySelectorAll('dialog summary ha-icon')];
-  assert.equal(chevrons.length, 2);
-  assert.ok(chevrons.every(icon => icon.getAttribute('icon') === 'mdi:chevron-down' && icon.getAttribute('aria-hidden') === 'true'));
+  const toggles = () => [...root(card).querySelectorAll('dialog .family-disclosure-toggle')];
+  const heating = () => toggles().find(button => button.textContent.includes('Heating circuit & source'));
+  assert.equal(toggles().length, 2);
+  for (const button of toggles()) {
+    assert.equal(button.getAttribute('aria-expanded'), 'false');
+    assert.ok(button.querySelector('.family-row-disc ha-icon'));
+    assert.equal(button.lastElementChild.icon, 'mdi:chevron-down');
+  }
+  assert.doesNotMatch(query(card, 'dialog').textContent, /Degree minutes|Brine in|Hot gas|Compressor governor/);
+  heating().click(); await settle(card);
+  assert.equal(heating().getAttribute('aria-expanded'), 'true');
+  assert.match(query(card, 'dialog').textContent, /Degree minutes[\s\S]*Brine in/);
+  assert.doesNotMatch(query(card, 'dialog').textContent, /Hot gas/);
+  toggles()[1].click(); await settle(card);
+  assert.match(query(card, 'dialog').textContent, /Degree minutes[\s\S]*Hot gas[\s\S]*Compressor governor/);
+  query(card, 'dialog [title="Close"]').click(); await settle(card); await nav(card, 'details');
+  assert.ok(toggles().every(button => button.getAttribute('aria-expanded') === 'false'));
 });
 test('missing room and stepper values say Unavailable instead of double dashes', async () => {
   const { card } = await fixture({ states: { 'climate.bedroom': state('heat', { hvac_action: 'idle' }), 'input_number.indoor_target_temperature': state('unknown') } });
-  assert.match(query(card, '.stepper output').textContent, /Unavailable/);
+  assert.match(query(card, '.adjust-target output').textContent, /Unavailable/);
   await nav(card, 'rooms');
   const room = query(card, '[data-room="climate.bedroom"]');
   assert.equal(room.querySelector('.room-temp').textContent.trim(), 'Unavailable');
@@ -498,23 +515,89 @@ test('missing room and stepper values say Unavailable instead of double dashes',
 });
 test('readings follow the Home Assistant number format and cooling has its own tone', async () => {
   const { card } = await fixture({ states: { 'sensor.prio_43086': state('COOLING') } });
-  assert.ok(query(card, '.status-line').classList.contains('cool'));
+  assert.ok(chip(card).classList.contains('cool'));
   card.hass = { ...card.hass, locale: { language: 'de', number_format: 'language' } }; await settle(card);
-  assert.match(query(card, '.reading').textContent, /22,3/);
-  assert.match(query(card, '[data-page="details"]').textContent, /0,86/);
-  assert.equal(query(card, '.stepper output').textContent.trim(), '22,5');
+  assert.match(query(card, '.indoor').textContent, /22,3/);
+  assert.match(query(card, launchers.details).textContent, /0,86/);
+  assert.equal(query(card, '.adjust-target output').textContent.trim(), '22,5');
 });
 test('the stepper being written is marked busy until Home Assistant confirms it', async () => {
   const { card } = await fixture();
-  query(card, '[data-adjust="target-up"]').click(); await settle(card);
-  assert.equal(query(card, '.stepper').getAttribute('aria-busy'), 'true');
+  query(card, '.adjust-target [data-step="up"]').click(); await settle(card);
+  assert.equal(query(card, '.adjust-target').getAttribute('aria-busy'), 'true');
   assert.match(text(card), /Waiting for the entity to update…/);
   await change(card, { 'input_number.indoor_target_temperature': state(23, { min: 18, max: 30, step: .5 }) });
-  assert.equal(query(card, '.stepper').getAttribute('aria-busy'), 'false');
+  assert.equal(query(card, '.adjust-target').getAttribute('aria-busy'), 'false');
   await nav(card, 'rooms');
-  const room = query(card, '[data-room="climate.bedroom"] .stepper');
-  assert.equal(room.getAttribute('aria-label'), `${room.closest('[data-room]').querySelector('.room-title').textContent} target`);
-  room.querySelector('[data-room-adjust="up"]').click(); await settle(card);
-  assert.equal(query(card, '[data-room="climate.bedroom"] .stepper').getAttribute('aria-busy'), 'true');
-  assert.equal(query(card, '[data-room="climate.living_room"] .stepper').getAttribute('aria-busy'), 'false');
+  const room = query(card, '[data-room="climate.bedroom"] .family-stepper');
+  assert.equal(room.getAttribute('aria-label'), `${room.closest('[data-room]').querySelector('strong').textContent} target`);
+  room.querySelector('[data-step="up"]').click(); await settle(card);
+  assert.equal(query(card, '[data-room="climate.bedroom"] .family-stepper').getAttribute('aria-busy'), 'true');
+  assert.equal(query(card, '[data-room="climate.living_room"] .family-stepper').getAttribute('aria-busy'), 'false');
+});
+
+test('readings and pages are tiles of one shape in one grid, icon first', async () => {
+  const { card } = await fixture();
+  const grids = [...root(card).querySelectorAll('.family-tile-grid')];
+  assert.equal(grids.length, 2);
+  const [readings, pages] = grids;
+  assert.deepEqual([...readings.children].map(tile => tile.dataset.metric), ['hot_water', 'outdoor', 'circuit_power']);
+  assert.deepEqual([...pages.children].map(tile => tile.dataset.nav), ['rooms', 'history', 'details']);
+  for (const tile of [...readings.children, ...pages.children, query(card, '.comfort')]) {
+    assert.ok(tile.querySelector('.family-device-layout').firstElementChild.matches('.family-device-disc'));
+    assert.equal(tile.querySelectorAll('.family-device-layout ha-icon').length, 1, 'no chevron or second icon');
+  }
+  // A reading without a page behind it is not a button.
+  assert.equal(query(card, '[data-metric="outdoor"] button'), null);
+  assert.match(query(card, '[data-metric="outdoor"]').textContent, /Outside[\s\S]*8\.7/);
+  assert.equal(query(card, launchers.water).getAttribute('aria-label'), 'Hot water: 48.6 °C. Open details');
+  assert.equal(query(card, launchers.details).getAttribute('aria-label'), 'Electrical input: 0.86 kW. Open details');
+});
+test('a reading that is not mapped says so instead of looking like a fault', async () => {
+  const { card } = await fixture({ config: { entities: { circuit_power: null, outdoor: null } } });
+  assert.equal(query(card, '[data-metric="outdoor"]'), null);
+  const tile = query(card, '[data-metric="circuit_power"]');
+  assert.match(tile.textContent, /Not configured/);
+  assert.equal(tile.querySelector('.unavailable'), null);
+});
+test('the header and the tile being heated light up only while the compressor works', async () => {
+  const { card } = await fixture();
+  const lit = () => ({
+    brand: query(card, '.family-brand').classList.contains('on') ? query(card, '.family-brand').getAttribute('style') : '',
+    house: !!query(card, '.comfort.on .family-device-disc.on') && !!query(card, '.family-tile-wrap:has(> .comfort) .glow-overlay'),
+    water: !!query(card, '[data-metric="hot_water"] .family-device-disc.on') && !!query(card, '[data-metric="hot_water"] .glow-overlay'),
+  });
+  const heat = '--family-brand-fill:var(--status-heat-color)', water = '--family-brand-fill:var(--family-active)';
+  assert.deepEqual(lit(), { brand: heat, house: true, water: false });
+  await change(card, { 'sensor.prio_43086': state('HOT WATER') });
+  assert.deepEqual(lit(), { brand: water, house: false, water: true });
+  assert.match(query(card, launchers.water).getAttribute('aria-label'), /48\.6 °C, heating now\. Open details/);
+  await change(card, { 'sensor.compressor_frequency_actual_43136': state(0) });
+  assert.deepEqual(lit(), { brand: '', house: false, water: false });
+  assert.equal(chip(card).textContent.trim(), 'Heating hot water');
+  // Without a frequency reading the priority is what there is to go by.
+  await change(card, { 'sensor.compressor_frequency_actual_43136': state('unavailable') });
+  assert.equal(lit().water, true);
+  for (const raw of ['OFF', 'unavailable']) {
+    await change(card, { 'sensor.prio_43086': state(raw), 'sensor.compressor_frequency_actual_43136': state(36) });
+    assert.deepEqual(lit(), { brand: '', house: false, water: false });
+  }
+});
+test('rooms and settings are rows with their disc on the left and the control at the end', async () => {
+  const { card } = await fixture({ states: { 'climate.study': state('unavailable') } });
+  await nav(card, 'rooms');
+  const rooms = [...root(card).querySelectorAll('dialog [data-room] .family-control-row')];
+  assert.equal(rooms.length, 4);
+  await page(card, 'settings');
+  const settings = [...root(card).querySelectorAll('dialog .settings .family-control-row')];
+  assert.equal(settings.length, 2);
+  for (const row of [...rooms, ...settings]) {
+    assert.ok(row.firstElementChild.matches('.family-row-disc'));
+    assert.ok(row.lastElementChild.querySelector('.family-stepper'));
+  }
+  const byRoom = id => rooms.find(row => row.closest('[data-room]').dataset.room === id);
+  assert.ok(byRoom('climate.living_room').classList.contains('on'));
+  assert.match(byRoom('climate.living_room').textContent, /Heat requested/);
+  assert.equal(byRoom('climate.bedroom').classList.contains('on'), false);
+  assert.equal(byRoom('climate.study').querySelector('.family-row-disc').dataset.tone, 'error');
 });

@@ -12,7 +12,8 @@
 - States are words: "On" instead of "on", in Home Assistant's own translation. Hold times follow your date format.
 - Rows in Details and Hot water that open a sensor's history have an arrow.
 - The result of a change appears at the end of the page and stays in view while you scroll, instead of in a bar under the dialog.
-- A tile with an unavailable reading no longer glows.
+- A tile with an unavailable reading no longer glows. While Home Assistant is disconnected nothing is lit or glows, and a warning says that readings may be out of date.
+- Kilowatts have two decimals in Details and Hot water too, so the whole-circuit input is the same there as on its tile.
 - A missing target says "Unavailable" instead of a dash, and a reading that is not mapped says "Not configured" without looking like a fault.
 - Uses `@bitosome/ha-card-ui` 2.0.0.
 

@@ -21,7 +21,7 @@ Monitor, blocked and unavailable states are visible. Missing backend data never 
 
 ## What you get
 
-- **Home:** what the pump is doing, indoor temperature with the comfort target, then hot-water temperature, outdoor temperature and whole-circuit electrical input. The header icon lights up while the compressor works, in the colour of the tile it works for: Inside or Hot water.
+- **Home:** what the pump is doing, indoor temperature with the comfort target, then hot-water temperature, outdoor temperature and whole-circuit electrical input. The header icon lights up while the compressor works, in the colour of the tile it works for: Inside or Hot water. On a phone the electrical input is labelled Power.
 - **Rooms:** opens a shared modal with each configured thermostat's current temperature, independent target and heat-request state.
 - **Hot water:** cylinder readings, periodic-boost settings, electric-assistance readings and a link to their history. Open it from the hot-water tile.
 - **History:** on-demand, native Home Assistant graphs for temperatures, electrical input and compressor frequency.
@@ -149,7 +149,7 @@ Read-only is a presentation preference, not authorization or a security boundary
 - **Alarm 181 remains actionable.** A hot BT7, cleared alarm, enabled periodic schedule or heater permission is not evidence that a hygiene cycle completed. Verify the actual cycle on the pump and investigate failures. The card makes no success inference and offers no alarm-reset shortcut.
 - **Unknown is not zero.** Unavailable sensors remain unavailable. Recorder gaps are handled by Home Assistant's native history card. No freshness is inferred from an unchanged value.
 
-Units are taken from entity attributes. Use correctly scaled power sensors with W/kW metadata. Configure `circuit_power` to a meter for the heat-pump circuit, not the whole house. Sensor rows in Details open Home Assistant's normal more-info history. Raw register rows remain read-only.
+Units are taken from entity attributes. Use correctly scaled power sensors with W/kW metadata. Configure `circuit_power` to a meter for the heat-pump circuit, not the whole house. Sensor rows in Details and Hot water have an arrow and open Home Assistant's normal more-info history. Raw register rows remain read-only and have none.
 
 ## One-place dashboard
 

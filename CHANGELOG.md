@@ -6,7 +6,13 @@
 - What the pump is doing stands beside the title. The header icon lights up while the compressor works, in the colour of the tile it works for: Inside glows while the house is heated, Hot water while the cylinder is. If the pump reports a compressor frequency of zero, nothing lights up.
 - The status line under the header is gone: the state moved to the title, the outdoor temperature to its own tile.
 - Rooms: one row per room, with its icon, temperature and heat request on the left and the target on the right. A room that asks for heat lights up, and an unavailable thermostat shows a warning icon.
-- Settings rows have icons. In Hot water, "View history" is a row under the cylinder readings. The closed sections in Details have icons, and the watched automations a heading.
+- On a phone the electrical input is called Power, so its name takes one line. A screen reader still hears Electrical input.
+- Settings rows have icons, and the heater allowance shows its unit beside the value. In Hot water, "View history" is a row under the cylinder readings. The closed sections in Details have icons, and the watched automations a heading.
+- Details and History have one title instead of two. "Read only" and the hours shown are in the note under the content, and the notes of every page now stand below what they explain.
+- States are words: "On" instead of "on", in Home Assistant's own translation. Hold times follow your date format.
+- Rows in Details and Hot water that open a sensor's history have an arrow.
+- The result of a change appears at the end of the page and stays in view while you scroll, instead of in a bar under the dialog.
+- A tile with an unavailable reading no longer glows.
 - A missing target says "Unavailable" instead of a dash, and a reading that is not mapped says "Not configured" without looking like a fault.
 - Uses `@bitosome/ha-card-ui` 2.0.0.
 

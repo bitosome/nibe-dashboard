@@ -18,7 +18,9 @@
   const card=document.querySelector('nibe-dashboard'), log=document.querySelector('#events');
   let config=structuredClone(mockConfig), states=mockStates(), scenario='heating';
   const service=async(domain,action,data)=>{log.textContent=JSON.stringify({domain,action,data});if(scenario==='failure')throw new Error('Synthetic service failure');await new Promise(r=>setTimeout(r,500));const old=states[data.entity_id];states={...states,[data.entity_id]:{...old,state:['input_boolean','switch'].includes(domain)?action==='turn_on'?'on':'off':['input_number','number'].includes(domain)?String(data.value):old.state,attributes:domain==='climate'?{...old.attributes,temperature:data.temperature}:old.attributes}};refresh();};
-  function refresh(){card.hass={states,connected:scenario!=='offline',callService:service};if(editor)editor.hass=card.hass;}
+  // Stands in for Home Assistant's own wording of a state.
+  const formatEntityState=({state})=>/^\d{4}-\d\d-\d\d /.test(state)?new Date(state.replace(' ','T')).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'}):state.charAt(0).toUpperCase()+state.slice(1);
+  function refresh(){card.hass={states,connected:scenario!=='offline',callService:service,formatEntityState};if(editor)editor.hass=card.hass;}
   let editor;
   card.setConfig(config);refresh();
   document.querySelector('#theme').onclick=()=>document.body.classList.toggle('dark');

@@ -76,8 +76,8 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     --family-active-text: color-mix(in srgb, var(--family-active) 55%, var(--primary-text-color));
     --family-heat-text: color-mix(in srgb, var(--status-heat-color, #ff7043) 45%, var(--primary-text-color));
     --family-success-text: color-mix(in srgb, var(--family-success) 60%, var(--primary-text-color));
-    --family-caution-text: color-mix(in srgb, var(--family-caution) 45%, var(--primary-text-color));
-    --family-warning-text: color-mix(in srgb, var(--family-warning) 50%, var(--primary-text-color));
+    --family-caution-text: color-mix(in srgb, var(--family-caution) 40%, var(--primary-text-color));
+    --family-warning-text: color-mix(in srgb, var(--family-warning) 45%, var(--primary-text-color));
     --family-error-text: color-mix(in srgb, var(--family-error) 55%, var(--primary-text-color));
     --family-active: var(--status-active-color, #42a5f5);
     /* Readable text colour for missing data; always paired with a text label. */
@@ -959,8 +959,10 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   }
   /* The name of a grid of tiles in a dialog, in line with the text of a group. */
   .family-section-title {
+    position: relative;
+    z-index: 1;
     margin: 0;
-    padding-inline: 12px;
+    padding: 6px 12px 0;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;

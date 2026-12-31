@@ -76,22 +76,13 @@ export const cardStyles = [
     .comfort-top {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
+    }
+    .comfort-top .family-main-reading {
+      flex: 1;
     }
     .comfort-top .family-chip {
       flex: none;
-    }
-    .comfort .family-device-layout {
-      padding: 0;
-    }
-    .indoor {
-      --family-device-value-size: 38px;
-    }
-    .indoor .family-device-value {
-      line-height: 1.1;
-    }
-    .indoor .family-device-value small {
-      font-size: 18px;
     }
     /* A word in the place of the number, as quiet as in a tile. */
     .family-stepper.missing output {
@@ -107,19 +98,6 @@ export const cardStyles = [
       font-weight: 600;
       line-height: 22px;
       font-variant-numeric: tabular-nums;
-    }
-    /* Pump registers open nothing: their values line up with those that have a chevron. */
-    .family-facts:has(> button) > div.family-fact {
-      padding-inline-end: 26px;
-    }
-    /* The glow of a heated room stays behind the note below it. */
-    .modal-content > .family-hint {
-      position: relative;
-      z-index: 1;
-    }
-    /* Groups of facts inside a section that has the face and the inset. */
-    .family-disclosure-content > .family-group {
-      padding: 0;
     }
     /* The result of a command stays in view in a long list of rooms. */
     .modal-content > .feedback {

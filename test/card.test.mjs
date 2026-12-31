@@ -181,7 +181,7 @@ test('malformed bounds and unavailable numeric values disable writes', async () 
 });
 test('unavailable sensor readings do not become zero', async () => {
   const { card } = await fixture({ states: { 'sensor.home_temperature_average': state('unavailable'), 'sensor.nibe_circuit_input_power_kw': state('unknown') } });
-  assert.match(query(card, '.indoor').textContent, /Unavailable/);
+  assert.match(query(card, '.comfort .family-main-reading').textContent, /Unavailable/);
   assert.match(query(card, launchers.details).textContent, /Unavailable/);
   assert.doesNotMatch(query(card, launchers.details).textContent, /0 kW/);
 });
@@ -201,7 +201,9 @@ test('connection.connected=false is also treated as offline', async () => {
   const { card } = await fixture();
   card.hass = { ...card.hass, connection: { connected: false } }; await settle(card);
   assert.equal(query(card, '[data-action="autopilot"]'), null);
-  assert.match(text(card), /Home Assistant disconnected/);
+  const notice = [...root(card).querySelectorAll('.family-notice')].find(e => /Home Assistant is disconnected/.test(e.textContent));
+  assert.equal(notice.dataset.tone, 'warning');
+  assert.match(notice.querySelector('.family-notice-message').textContent, /^Readings may be out of date, and controls are paused\.$/);
 });
 test('alarm 181 remains prominent on every page and no reset is sent', async () => {
   const { card, calls } = await fixture({ states: { 'sensor.alarm_45001': state(181) } });
@@ -271,8 +273,9 @@ test('details are read-only, preserve units and do not invent COP', async () => 
   assert.equal(rows.find(r => r.textContent.includes('Operating mode')).tagName, 'DIV');
   assert.match(text(card), /Produced heat and COP are not inferred/);
   const input = rows.find(r => r.textContent.includes('Whole heat-pump circuit input'));
-  assert.equal(input.querySelector('.family-fact-value').textContent, '0.9kW');
-  assert.equal(input.getAttribute('aria-label'), 'Whole heat-pump circuit input: 0.9 kW. Open history');
+  assert.equal(input.querySelector('.family-fact-value').textContent, '0.86\u00a0kW');
+  assert.equal(input.getAttribute('aria-label'), 'Whole heat-pump circuit input: 0.86 kW. Open history');
+  assert.equal(query(card, launchers.details).querySelector('.family-device-value').textContent, '0.86kW');
 });
 test('sensor history uses native more-info and register rows cannot emit it', async () => {
   const { card } = await fixture(); await nav(card, 'details');
@@ -520,7 +523,7 @@ test('readings follow the Home Assistant number format and cooling has its own t
   const { card } = await fixture({ states: { 'sensor.prio_43086': state('COOLING') } });
   assert.ok(chip(card).classList.contains('cool'));
   card.hass = { ...card.hass, locale: { language: 'de', number_format: 'language' } }; await settle(card);
-  assert.match(query(card, '.indoor').textContent, /22,3/);
+  assert.match(query(card, '.comfort .family-main-reading').textContent, /22,3/);
   assert.match(query(card, launchers.details).textContent, /0,86/);
   assert.equal(query(card, '.adjust-target output').textContent.trim(), '22,5');
 });
@@ -546,9 +549,9 @@ test('readings and pages are tiles of one shape in one grid, icon first', async 
   const [readings, pages] = grids;
   assert.deepEqual([...readings.children].map(tile => tile.dataset.metric), ['hot_water', 'outdoor', 'circuit_power']);
   assert.deepEqual([...pages.children].map(tile => tile.dataset.nav), ['rooms', 'history', 'details']);
-  for (const tile of [...readings.children, ...pages.children, query(card, '.comfort')]) {
-    assert.ok(tile.querySelector('.family-device-layout').firstElementChild.matches('.family-device-disc'));
-    assert.equal(tile.querySelectorAll('.family-device-layout ha-icon').length, 1, 'no chevron or second icon');
+  for (const layout of [...readings.children, ...pages.children].map(tile => tile.querySelector('.family-device-layout')).concat(query(card, '.comfort-top'))) {
+    assert.ok(layout.firstElementChild.matches('.family-device-disc'));
+    assert.equal(layout.querySelectorAll('ha-icon').length, 1, 'no chevron or second icon');
   }
   // A reading without a page behind it is not a button.
   assert.equal(query(card, '[data-metric="outdoor"] button'), null);
@@ -627,7 +630,7 @@ test('states are worded, never the raw lower-case value', async () => {
   // Home Assistant's own wording comes first, for states and not for numbers.
   card.hass = { ...card.hass, formatEntityState: entity => `HA ${entity.state}` }; await settle(card);
   assert.equal(facts(card)['Mains readings fresh'], 'HA on');
-  assert.equal(facts(card)['Compressor actual'], '36Hz');
+  assert.equal(facts(card)['Compressor actual'], '36\u00a0Hz');
   await page(card, 'water');
   assert.equal(facts(card)['Periodic boost enabled'], 'HA on');
   await change(card, { 'climate.bedroom': state('heat', { current_temperature: 21, hvac_action: 'preheating' }) });
@@ -677,8 +680,23 @@ test('the main tile keeps its shape without a reading, and nothing glows around 
   assert.ok(disc().classList.contains('unavailable'));
   assert.equal(query(card, '.comfort').classList.contains('on'), false);
   assert.equal(query(card, 'main .glow-overlay'), null);
-  assert.match(query(card, '.indoor').textContent, /Inside\s*Unavailable/);
+  assert.match(query(card, '.comfort .family-main-reading').textContent, /Inside\s*Unavailable/);
   await change(card, { 'sensor.prio_43086': state('HOT WATER'), 'sensor.bt6_hw_load_40014': state('unavailable') });
   assert.equal(query(card, 'main .glow-overlay'), null);
   assert.ok(query(card, '[data-metric="hot_water"] .family-device-disc.unavailable'));
+});
+test('while Home Assistant is disconnected nothing is lit and nothing glows', async () => {
+  const { card } = await fixture();
+  await nav(card, 'rooms');
+  assert.ok(query(card, '.family-brand.on') && query(card, '.comfort.on') && query(card, 'main .glow-overlay') && query(card, 'dialog .glow-overlay'));
+  assert.equal(chip(card).dataset.tone, 'accent');
+  for (const priority of ['HEAT', 'HOT WATER']) {
+    await change(card, { 'sensor.prio_43086': state(priority) });
+    card.hass = { ...card.hass, connected: false }; await settle(card);
+    assert.equal(root(card).querySelectorAll('.glow-overlay, .on').length, 0, priority);
+    // The last known state is still there to read, without the colour of work.
+    assert.match(chip(card).textContent, /Heating/); assert.equal(chip(card).dataset.tone, 'neutral');
+    assert.match(query(card, '.comfort .family-main-value').textContent, /22\.3/);
+    card.hass = { ...card.hass, connected: true }; await settle(card);
+  }
 });

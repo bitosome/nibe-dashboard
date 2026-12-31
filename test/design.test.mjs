@@ -12,5 +12,5 @@ test('family behavior is a bundled package dependency, not a vendored fork', () 
 });
 test('the card has no copy of a shared part', () => {
   const styles = readFileSync(new URL('../src/styles.ts', import.meta.url), 'utf8');
-  assert.doesNotMatch(styles, /title-row|\.data-row|\.hint|section-title|\.group\b|\.rows|collapsible|family-row-disc|--tile-face|h[1-3] \{/);
+  assert.doesNotMatch(styles, /title-row|\.data-row|\.hint|section-title|\.group\b|\.rows|collapsible|family-row-disc|--tile-face|h[1-3] \{|\.family-(facts|hint|disclosure|device)|font-size: 38px/);
 });

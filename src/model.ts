@@ -156,15 +156,18 @@ export function formatReading(hass: Hass | undefined, value: number, digits = 1)
   return formatHassNumber(hass, value, { minimumFractionDigits: digits === 1 ? 0 : digits, maximumFractionDigits: digits });
 }
 export interface Reading { value: string; unit?: string; missing?: boolean }
-/** An entity in words: a number in the user's format, any other state as Home Assistant names it. */
-export function readEntity(hass: Hass | undefined, id: string, digits = 1): Reading {
+/**
+ * An entity in words: a number in the user's format, any other state as Home Assistant names it.
+ * Kilowatts have two decimals everywhere, so a tile and Details say the same.
+ */
+export function readEntity(hass: Hass | undefined, id: string): Reading {
   const entity = hass?.states[id];
   if (!entity || isEntityUnavailable(hass, id)) return { value: UNAVAILABLE_TEXT, missing: true };
   const number = numeric(entity.state);
   const unit = entity.attributes.unit_of_measurement;
   return {
     // The library leaves a timestamp to the card.
-    value: number === undefined ? entityStateText(hass, id) || formatHassDateTime(hass, entity.state) : formatReading(hass, number, digits),
+    value: number === undefined ? entityStateText(hass, id) || formatHassDateTime(hass, entity.state) : formatReading(hass, number, unit === 'kW' ? 2 : 1),
     unit: unit ? String(unit) : undefined,
   };
 }

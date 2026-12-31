@@ -6,7 +6,7 @@ import {
   GLOW_COLORS,
   buildGlow,
   tileGlow,
-  deviceTile,
+  mainReading,
   metricTile,
   navigationTiles,
   navigationRow,
@@ -143,10 +143,10 @@ export class NibeDashboard extends LitElement {
     const id = this.roleId(role);
     return id ? this.hass?.states[id] : undefined;
   }
-  private reading(role: Role, digits = 1): Reading {
+  private reading(role: Role): Reading {
     const id = this.roleId(role);
     return id
-      ? readEntity(this.hass, id, digits)
+      ? readEntity(this.hass, id)
       : { value: NOT_CONFIGURED_TEXT, missing: true };
   }
   private cancelPending() {
@@ -360,9 +360,9 @@ export class NibeDashboard extends LitElement {
       : nothing}
     ${!connected(this.hass)
       ? notice({
-          tone: "error",
-          title: "Home Assistant disconnected",
-          message: "Readings may be out of date. Controls are paused.",
+          tone: "warning",
+          title: "Home Assistant is disconnected",
+          message: "Readings may be out of date, and controls are paused.",
         })
       : nothing}
     ${this.roleId("alarm") && code === undefined
@@ -416,9 +416,11 @@ export class NibeDashboard extends LitElement {
         })
       : nothing}`;
   }
+  /** What the pump works for now. Unknown while Home Assistant is disconnected: nothing is lit then. */
   private work() {
     const status = priority(this.entity("priority"));
-    return compressorWorks(status.tone, this.entity("frequency"))
+    return connected(this.hass) &&
+      compressorWorks(status.tone, this.entity("frequency"))
       ? status.tone
       : undefined;
   }
@@ -436,7 +438,10 @@ export class NibeDashboard extends LitElement {
           <h1 class="family-title">${this.config?.title ?? "Heat pump"}</h1>
           ${stateChip({
             label: status.label,
-            tone: status.tone === "idle" ? "neutral" : "accent",
+            tone:
+              status.tone === "idle" || !connected(this.hass)
+                ? "neutral"
+                : "accent",
             className: `state ${status.tone}`,
           })}
         </div>
@@ -463,7 +468,6 @@ export class NibeDashboard extends LitElement {
     /** For a third of a phone, where the label would take two lines. */
     shortLabel?: string;
     icon: string;
-    digits?: number;
     /** The page behind the tile; without one it only shows the reading. */
     page?: Page;
     /** The compressor works for what is measured here. */
@@ -471,7 +475,7 @@ export class NibeDashboard extends LitElement {
   }) {
     const { role, label, page } = options;
     const configured = !!this.roleId(role);
-    const reading = this.reading(role, options.digits);
+    const reading = this.reading(role);
     const missing = configured && !!reading.missing;
     const on = options.on && !missing;
     const spoken = `${label}: ${readingText(reading)}${options.on ? ", heating now" : ""}`;
@@ -506,25 +510,24 @@ export class NibeDashboard extends LitElement {
         ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
         <section class="family-surface comfort ${heating ? "on" : ""}">
           <div class="comfort-top">
-            ${deviceTile({
-              name: "Inside",
-              disc: html`<span
-                class="family-device-disc large ${disc}"
-                data-device-tone="heat"
-                ><ha-icon
-                  aria-hidden="true"
-                  icon=${missing
-                    ? "mdi:alert-circle-outline"
-                    : "mdi:home-thermometer-outline"}
-                ></ha-icon
-              ></span>`,
+            <span
+              class="family-device-disc large ${disc}"
+              data-device-tone="heat"
+              ><ha-icon
+                aria-hidden="true"
+                icon=${missing
+                  ? "mdi:alert-circle-outline"
+                  : "mdi:home-thermometer-outline"}
+              ></ha-icon
+            ></span>
+            ${mainReading({
+              label: "Inside",
               value: missing
-                ? ""
+                ? undefined
                 : formatHassNumber(this.hass, n, { digits: 1 }),
               unit: String(indoor?.attributes.unit_of_measurement ?? ""),
-              state: missing ? UNAVAILABLE_TEXT : undefined,
-              className: "indoor",
-            })}${this.config?.read_only
+            })}
+            ${this.config?.read_only
               ? stateChip({ label: "Read only" })
               : nothing}
           </div>
@@ -557,7 +560,6 @@ export class NibeDashboard extends LitElement {
           label: "Electrical input",
           shortLabel: "Power",
           icon: "mdi:flash-outline",
-          digits: 2,
           page: "details",
         })}
       </div>`;
@@ -566,6 +568,7 @@ export class NibeDashboard extends LitElement {
     const entity = this.hass?.states[room.entity];
     const valid = available(entity);
     const heating = valid && entity.attributes.hvac_action === "heating";
+    const lit = heating && connected(this.hass);
     const current = valid
       ? numeric(entity.attributes.current_temperature)
       : undefined;
@@ -582,15 +585,15 @@ export class NibeDashboard extends LitElement {
             ? "Satisfied"
             : humanizeState(entity.attributes.hvac_action) || "State unknown";
     return html`<div class="family-tile-wrap" data-room=${room.entity}>
-      ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", heating))}
-      <div class="family-surface family-group ${heating ? "on" : ""}">
+      ${tileGlow(buildGlow(GLOW_COLORS.heat, "static", lit))}
+      <div class="family-surface family-group ${lit ? "on" : ""}">
         ${controlRow({
           label: name,
           icon: valid
             ? String(entity.attributes.icon ?? "mdi:thermostat")
             : "mdi:alert-circle-outline",
           tone: valid ? "neutral" : "error",
-          on: heating,
+          on: lit,
           activeTone: "heat",
           secondary:
             current === undefined

@@ -15,7 +15,7 @@ const e=globalThis,i=e.ShadowRoot&&(void 0===e.ShadyCSS||e.ShadyCSS.nativeShadow
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
  */
-const k=globalThis,A=t=>t,E=k.trustedTypes,C=E?E.createPolicy("lit-html",{createHTML:t=>t}):void 0,S="$lit$",z=`lit$${Math.random().toFixed(9).slice(2)}$`,P="?"+z,T=`<${P}>`,N=document,H=()=>N.createComment(""),O=t=>null===t||"object"!=typeof t&&"function"!=typeof t,U=Array.isArray,R="[ \t\n\f\r]",M=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,I=/-->/g,q=/>/g,D=RegExp(`>|${R}(?:([^\\s"'>=/]+)(${R}*=${R}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),j=/'/g,B=/"/g,L=/^(?:script|style|textarea|title)$/i,W=(t=>(e,...i)=>({_$litType$:t,strings:e,values:i}))(1),F=Symbol.for("lit-noChange"),G=Symbol.for("lit-nothing"),V=new WeakMap,X=N.createTreeWalker(N,129);function Y(t,e){if(!U(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==C?C.createHTML(e):e}const K=(t,e)=>{const i=t.length-1,a=[];let o,r=2===e?"<svg>":3===e?"<math>":"",n=M;for(let e=0;e<i;e++){const i=t[e];let s,l,c=-1,d=0;for(;d<i.length&&(n.lastIndex=d,l=n.exec(i),null!==l);)d=n.lastIndex,n===M?"!--"===l[1]?n=I:void 0!==l[1]?n=q:void 0!==l[2]?(L.test(l[2])&&(o=RegExp("</"+l[2],"g")),n=D):void 0!==l[3]&&(n=D):n===D?">"===l[0]?(n=o??M,c=-1):void 0===l[1]?c=-2:(c=n.lastIndex-l[2].length,s=l[1],n=void 0===l[3]?D:'"'===l[3]?B:j):n===B||n===j?n=D:n===I||n===q?n=M:(n=D,o=void 0);const h=n===D&&t[e+1].startsWith("/>")?" ":"";r+=n===M?i+T:c>=0?(a.push(s),i.slice(0,c)+S+i.slice(c)+z+h):i+z+(-2===c?e:h)}return[Y(t,r+(t[i]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),a]};class J{constructor({strings:t,_$litType$:e},i){let a;this.parts=[];let o=0,r=0;const n=t.length-1,s=this.parts,[l,c]=K(t,e);if(this.el=J.createElement(l,i),X.currentNode=this.el.content,2===e||3===e){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(a=X.nextNode())&&s.length<n;){if(1===a.nodeType){if(a.hasAttributes())for(const t of a.getAttributeNames())if(t.endsWith(S)){const e=c[r++],i=a.getAttribute(t).split(z),n=/([.?@])?(.*)/.exec(e);s.push({type:1,index:o,name:n[2],strings:i,ctor:"."===n[1]?it:"?"===n[1]?at:"@"===n[1]?ot:et}),a.removeAttribute(t)}else t.startsWith(z)&&(s.push({type:6,index:o}),a.removeAttribute(t));if(L.test(a.tagName)){const t=a.textContent.split(z),e=t.length-1;if(e>0){a.textContent=E?E.emptyScript:"";for(let i=0;i<e;i++)a.append(t[i],H()),X.nextNode(),s.push({type:2,index:++o});a.append(t[e],H())}}}else if(8===a.nodeType)if(a.data===P)s.push({type:2,index:o});else{let t=-1;for(;-1!==(t=a.data.indexOf(z,t+1));)s.push({type:7,index:o}),t+=z.length-1}o++}}static createElement(t,e){const i=N.createElement("template");return i.innerHTML=t,i}}function Z(t,e,i=t,a){if(e===F)return e;let o=void 0!==a?i._$Co?.[a]:i._$Cl;const r=O(e)?void 0:e._$litDirective$;return o?.constructor!==r&&(o?._$AO?.(!1),void 0===r?o=void 0:(o=new r(t),o._$AT(t,i,a)),void 0!==a?(i._$Co??=[])[a]=o:i._$Cl=o),void 0!==o&&(e=Z(t,o._$AS(t,e.values),o,a)),e}class Q{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:e},parts:i}=this._$AD,a=(t?.creationScope??N).importNode(e,!0);X.currentNode=a;let o=X.nextNode(),r=0,n=0,s=i[0];for(;void 0!==s;){if(r===s.index){let e;2===s.type?e=new tt(o,o.nextSibling,this,t):1===s.type?e=new s.ctor(o,s.name,s.strings,this,t):6===s.type&&(e=new rt(o,this,t)),this._$AV.push(e),s=i[++n]}r!==s?.index&&(o=X.nextNode(),r++)}return X.currentNode=N,a}p(t){let e=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}}class tt{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,a){this.type=2,this._$AH=G,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=a,this._$Cv=a?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=Z(this,t,e),O(t)?t===G||null==t||""===t?(this._$AH!==G&&this._$AR(),this._$AH=G):t!==this._$AH&&t!==F&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):(t=>U(t)||"function"==typeof t?.[Symbol.iterator])(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==G&&O(this._$AH)?this._$AA.nextSibling.data=t:this.T(N.createTextNode(t)),this._$AH=t}$(t){const{values:e,_$litType$:i}=t,a="number"==typeof i?this._$AC(t):(void 0===i.el&&(i.el=J.createElement(Y(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===a)this._$AH.p(e);else{const t=new Q(a,this),i=t.u(this.options);t.p(e),this.T(i),this._$AH=t}}_$AC(t){let e=V.get(t.strings);return void 0===e&&V.set(t.strings,e=new J(t)),e}k(t){U(this._$AH)||(this._$AH=[],this._$AR());const e=this._$AH;let i,a=0;for(const o of t)a===e.length?e.push(i=new tt(this.O(H()),this.O(H()),this,this.options)):i=e[a],i._$AI(o),a++;a<e.length&&(this._$AR(i&&i._$AB.nextSibling,a),e.length=a)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){const e=A(t).nextSibling;A(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class et{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,a,o){this.type=1,this._$AH=G,this._$AN=void 0,this.element=t,this.name=e,this._$AM=a,this.options=o,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=G}_$AI(t,e=this,i,a){const o=this.strings;let r=!1;if(void 0===o)t=Z(this,t,e,0),r=!O(t)||t!==this._$AH&&t!==F,r&&(this._$AH=t);else{const a=t;let n,s;for(t=o[0],n=0;n<o.length-1;n++)s=Z(this,a[i+n],e,n),s===F&&(s=this._$AH[n]),r||=!O(s)||s!==this._$AH[n],s===G?t=G:t!==G&&(t+=(s??"")+o[n+1]),this._$AH[n]=s}r&&!a&&this.j(t)}j(t){t===G?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class it extends et{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===G?void 0:t}}class at extends et{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==G)}}class ot extends et{constructor(t,e,i,a,o){super(t,e,i,a,o),this.type=5}_$AI(t,e=this){if((t=Z(this,t,e,0)??G)===F)return;const i=this._$AH,a=t===G&&i!==G||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,o=t!==G&&(i===G||a);a&&this.element.removeEventListener(this.name,this,i),o&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class rt{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){Z(this,t)}}const nt=k.litHtmlPolyfillSupport;nt?.(J,tt),(k.litHtmlVersions??=[]).push("3.3.3");const st=globalThis;
+const k=globalThis,A=t=>t,C=k.trustedTypes,E=C?C.createPolicy("lit-html",{createHTML:t=>t}):void 0,S="$lit$",z=`lit$${Math.random().toFixed(9).slice(2)}$`,T="?"+z,P=`<${T}>`,N=document,H=()=>N.createComment(""),O=t=>null===t||"object"!=typeof t&&"function"!=typeof t,U=Array.isArray,R="[ \t\n\f\r]",I=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,M=/-->/g,D=/>/g,q=RegExp(`>|${R}(?:([^\\s"'>=/]+)(${R}*=${R}*(?:[^ \t\n\f\r"'\`<>=]|("|')|))|$)`,"g"),L=/'/g,j=/"/g,B=/^(?:script|style|textarea|title)$/i,W=(t=>(e,...i)=>({_$litType$:t,strings:e,values:i}))(1),F=Symbol.for("lit-noChange"),G=Symbol.for("lit-nothing"),V=new WeakMap,X=N.createTreeWalker(N,129);function Y(t,e){if(!U(t)||!t.hasOwnProperty("raw"))throw Error("invalid template strings array");return void 0!==E?E.createHTML(e):e}const Z=(t,e)=>{const i=t.length-1,a=[];let o,r=2===e?"<svg>":3===e?"<math>":"",n=I;for(let e=0;e<i;e++){const i=t[e];let s,l,c=-1,d=0;for(;d<i.length&&(n.lastIndex=d,l=n.exec(i),null!==l);)d=n.lastIndex,n===I?"!--"===l[1]?n=M:void 0!==l[1]?n=D:void 0!==l[2]?(B.test(l[2])&&(o=RegExp("</"+l[2],"g")),n=q):void 0!==l[3]&&(n=q):n===q?">"===l[0]?(n=o??I,c=-1):void 0===l[1]?c=-2:(c=n.lastIndex-l[2].length,s=l[1],n=void 0===l[3]?q:'"'===l[3]?j:L):n===j||n===L?n=q:n===M||n===D?n=I:(n=q,o=void 0);const h=n===q&&t[e+1].startsWith("/>")?" ":"";r+=n===I?i+P:c>=0?(a.push(s),i.slice(0,c)+S+i.slice(c)+z+h):i+z+(-2===c?e:h)}return[Y(t,r+(t[i]||"<?>")+(2===e?"</svg>":3===e?"</math>":"")),a]};class K{constructor({strings:t,_$litType$:e},i){let a;this.parts=[];let o=0,r=0;const n=t.length-1,s=this.parts,[l,c]=Z(t,e);if(this.el=K.createElement(l,i),X.currentNode=this.el.content,2===e||3===e){const t=this.el.content.firstChild;t.replaceWith(...t.childNodes)}for(;null!==(a=X.nextNode())&&s.length<n;){if(1===a.nodeType){if(a.hasAttributes())for(const t of a.getAttributeNames())if(t.endsWith(S)){const e=c[r++],i=a.getAttribute(t).split(z),n=/([.?@])?(.*)/.exec(e);s.push({type:1,index:o,name:n[2],strings:i,ctor:"."===n[1]?it:"?"===n[1]?at:"@"===n[1]?ot:et}),a.removeAttribute(t)}else t.startsWith(z)&&(s.push({type:6,index:o}),a.removeAttribute(t));if(B.test(a.tagName)){const t=a.textContent.split(z),e=t.length-1;if(e>0){a.textContent=C?C.emptyScript:"";for(let i=0;i<e;i++)a.append(t[i],H()),X.nextNode(),s.push({type:2,index:++o});a.append(t[e],H())}}}else if(8===a.nodeType)if(a.data===T)s.push({type:2,index:o});else{let t=-1;for(;-1!==(t=a.data.indexOf(z,t+1));)s.push({type:7,index:o}),t+=z.length-1}o++}}static createElement(t,e){const i=N.createElement("template");return i.innerHTML=t,i}}function J(t,e,i=t,a){if(e===F)return e;let o=void 0!==a?i._$Co?.[a]:i._$Cl;const r=O(e)?void 0:e._$litDirective$;return o?.constructor!==r&&(o?._$AO?.(!1),void 0===r?o=void 0:(o=new r(t),o._$AT(t,i,a)),void 0!==a?(i._$Co??=[])[a]=o:i._$Cl=o),void 0!==o&&(e=J(t,o._$AS(t,e.values),o,a)),e}class Q{constructor(t,e){this._$AV=[],this._$AN=void 0,this._$AD=t,this._$AM=e}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(t){const{el:{content:e},parts:i}=this._$AD,a=(t?.creationScope??N).importNode(e,!0);X.currentNode=a;let o=X.nextNode(),r=0,n=0,s=i[0];for(;void 0!==s;){if(r===s.index){let e;2===s.type?e=new tt(o,o.nextSibling,this,t):1===s.type?e=new s.ctor(o,s.name,s.strings,this,t):6===s.type&&(e=new rt(o,this,t)),this._$AV.push(e),s=i[++n]}r!==s?.index&&(o=X.nextNode(),r++)}return X.currentNode=N,a}p(t){let e=0;for(const i of this._$AV)void 0!==i&&(void 0!==i.strings?(i._$AI(t,i,e),e+=i.strings.length-2):i._$AI(t[e])),e++}}class tt{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(t,e,i,a){this.type=2,this._$AH=G,this._$AN=void 0,this._$AA=t,this._$AB=e,this._$AM=i,this.options=a,this._$Cv=a?.isConnected??!0}get parentNode(){let t=this._$AA.parentNode;const e=this._$AM;return void 0!==e&&11===t?.nodeType&&(t=e.parentNode),t}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(t,e=this){t=J(this,t,e),O(t)?t===G||null==t||""===t?(this._$AH!==G&&this._$AR(),this._$AH=G):t!==this._$AH&&t!==F&&this._(t):void 0!==t._$litType$?this.$(t):void 0!==t.nodeType?this.T(t):(t=>U(t)||"function"==typeof t?.[Symbol.iterator])(t)?this.k(t):this._(t)}O(t){return this._$AA.parentNode.insertBefore(t,this._$AB)}T(t){this._$AH!==t&&(this._$AR(),this._$AH=this.O(t))}_(t){this._$AH!==G&&O(this._$AH)?this._$AA.nextSibling.data=t:this.T(N.createTextNode(t)),this._$AH=t}$(t){const{values:e,_$litType$:i}=t,a="number"==typeof i?this._$AC(t):(void 0===i.el&&(i.el=K.createElement(Y(i.h,i.h[0]),this.options)),i);if(this._$AH?._$AD===a)this._$AH.p(e);else{const t=new Q(a,this),i=t.u(this.options);t.p(e),this.T(i),this._$AH=t}}_$AC(t){let e=V.get(t.strings);return void 0===e&&V.set(t.strings,e=new K(t)),e}k(t){U(this._$AH)||(this._$AH=[],this._$AR());const e=this._$AH;let i,a=0;for(const o of t)a===e.length?e.push(i=new tt(this.O(H()),this.O(H()),this,this.options)):i=e[a],i._$AI(o),a++;a<e.length&&(this._$AR(i&&i._$AB.nextSibling,a),e.length=a)}_$AR(t=this._$AA.nextSibling,e){for(this._$AP?.(!1,!0,e);t!==this._$AB;){const e=A(t).nextSibling;A(t).remove(),t=e}}setConnected(t){void 0===this._$AM&&(this._$Cv=t,this._$AP?.(t))}}class et{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(t,e,i,a,o){this.type=1,this._$AH=G,this._$AN=void 0,this.element=t,this.name=e,this._$AM=a,this.options=o,i.length>2||""!==i[0]||""!==i[1]?(this._$AH=Array(i.length-1).fill(new String),this.strings=i):this._$AH=G}_$AI(t,e=this,i,a){const o=this.strings;let r=!1;if(void 0===o)t=J(this,t,e,0),r=!O(t)||t!==this._$AH&&t!==F,r&&(this._$AH=t);else{const a=t;let n,s;for(t=o[0],n=0;n<o.length-1;n++)s=J(this,a[i+n],e,n),s===F&&(s=this._$AH[n]),r||=!O(s)||s!==this._$AH[n],s===G?t=G:t!==G&&(t+=(s??"")+o[n+1]),this._$AH[n]=s}r&&!a&&this.j(t)}j(t){t===G?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,t??"")}}class it extends et{constructor(){super(...arguments),this.type=3}j(t){this.element[this.name]=t===G?void 0:t}}class at extends et{constructor(){super(...arguments),this.type=4}j(t){this.element.toggleAttribute(this.name,!!t&&t!==G)}}class ot extends et{constructor(t,e,i,a,o){super(t,e,i,a,o),this.type=5}_$AI(t,e=this){if((t=J(this,t,e,0)??G)===F)return;const i=this._$AH,a=t===G&&i!==G||t.capture!==i.capture||t.once!==i.once||t.passive!==i.passive,o=t!==G&&(i===G||a);a&&this.element.removeEventListener(this.name,this,i),o&&this.element.addEventListener(this.name,this,t),this._$AH=t}handleEvent(t){"function"==typeof this._$AH?this._$AH.call(this.options?.host??this.element,t):this._$AH.handleEvent(t)}}class rt{constructor(t,e,i){this.element=t,this.type=6,this._$AN=void 0,this._$AM=e,this.options=i}get _$AU(){return this._$AM._$AU}_$AI(t){J(this,t)}}const nt=k.litHtmlPolyfillSupport;nt?.(K,tt),(k.litHtmlVersions??=[]).push("3.3.3");const st=globalThis;
 /**
  * @license
  * Copyright 2017 Google LLC
@@ -189,6 +189,29 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     border-radius: var(--tile-border-radius, 12px);
     box-shadow: var(--tile-shadow-default);
   }
+  /* A large tile whose device is at work: the brighter face of a tile that is on, with its glow. */
+  .family-surface.on {
+    --secondary-text-color: var(--family-muted-active);
+    background: var(--tile-face-active);
+  }
+  /* The fill of an icon disc while on, in a tile and in a row. */
+  :is(.family-device-disc, .family-row-disc).on {
+    background: var(--switch-on-color, #ffc107);
+    color: var(--icon-on-fill);
+  }
+  :is(.family-device-disc, .family-row-disc).on[data-device-tone="power"] {
+    background: var(--switch-smart-on-color, #00c853);
+  }
+  :is(.family-device-disc, .family-row-disc).on[data-device-tone="alert"] {
+    background: var(--switch-lock-unlocked-color, #e53935);
+    color: var(--status-icon-on-color, #ffffff);
+  }
+  :is(.family-device-disc, .family-row-disc).on[data-device-tone="heat"] {
+    background: var(--status-heat-color, #ff7043);
+  }
+  :is(.family-device-disc, .family-row-disc).on[data-device-tone="active"] {
+    background: var(--family-active);
+  }
   @media (hover: hover) {
     .family-icon-button:not(:disabled):hover {
       background: color-mix(in srgb, var(--primary-text-color) 6%, transparent);
@@ -233,6 +256,14 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   .family-identity {
     min-width: 0;
     flex: 1;
+  }
+  /* The title with its state chip beside it. */
+  .family-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
   }
   .family-title {
     font-size: 18px;
@@ -322,7 +353,10 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     color: var(--secondary-text-color);
   }
   .family-telemetry.icons .on ha-icon {
-    color: var(--family-telemetry-on, var(--family-active-text));
+    color: var(--family-active-text);
+  }
+  .family-telemetry.icons .on.heat ha-icon {
+    color: var(--family-heat-text);
   }
   .family-telemetry.icons .family-telemetry-label {
     font-size: 11px;
@@ -330,6 +364,11 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   }
   .family-telemetry.icons .family-telemetry-value {
     line-height: 1.3;
+  }
+  /* "Unavailable" stays one word in a third of a phone. */
+  .family-telemetry.icons .family-telemetry-value.family-unavailable {
+    font-size: 11px;
+    font-weight: 400;
   }
   button.family-telemetry-cell {
     cursor: pointer;
@@ -348,6 +387,9 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     .family-telemetry.icons .family-telemetry-cell {
       column-gap: 5px;
       padding-inline: 5px;
+    }
+    .family-telemetry.icons .family-telemetry-value.family-unavailable {
+      font-size: 10px;
     }
   }
 `;const xt=s`
@@ -487,7 +529,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
  * @license
  * Copyright 2017 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const Et=(t,e)=>{const i=t._$AN;if(void 0===i)return!1;for(const t of i)t._$AO?.(e,!1),Et(t,e);return!0},Ct=t=>{let e,i;do{if(void 0===(e=t._$AM))break;i=e._$AN,i.delete(t),t=e}while(0===i?.size)},St=t=>{for(let e;e=t._$AM;t=e){let i=e._$AN;if(void 0===i)e._$AN=i=new Set;else if(i.has(t))break;i.add(t),Tt(e)}};function zt(t){void 0!==this._$AN?(Ct(this),this._$AM=t,St(this)):this._$AM=t}function Pt(t,e=!1,i=0){const a=this._$AH,o=this._$AN;if(void 0!==o&&0!==o.size)if(e)if(Array.isArray(a))for(let t=i;t<a.length;t++)Et(a[t],!1),Ct(a[t]);else null!=a&&(Et(a,!1),Ct(a));else Et(this,t)}const Tt=t=>{t.type==kt&&(t._$AP??=Pt,t._$AQ??=zt)};class Nt extends At{constructor(){super(...arguments),this._$AN=void 0}_$AT(t,e,i){super._$AT(t,e,i),St(this),this.isConnected=t._$AU}_$AO(t,e=!0){t!==this.isConnected&&(this.isConnected=t,t?this.reconnected?.():this.disconnected?.()),e&&(Et(this,t),Ct(this))}setValue(t){if((t=>void 0===t.strings)(this._$Ct))this._$Ct._$AI(t,this);else{const e=[...this._$Ct._$AH];e[this._$Ci]=t,this._$Ct._$AI(e,this,0)}}disconnected(){}reconnected(){}}const Ht=new WeakMap,Ot=(t=>(...e)=>({_$litDirective$:t,values:e}))(class extends Nt{render(t){return G}update(t,[e]){const i=e!==this.G;return i&&this.rt(void 0),(i||this.lt!==this.ct)&&(this.G=e,this.ht=t.options?.host,this.rt(this.ct=t.element)),G}rt(t){if(void 0!==this.G)if(this.isConnected||(t=void 0),"function"==typeof this.G){const e=this.ht??globalThis;let i=Ht.get(e);void 0===i&&(i=new WeakMap,Ht.set(e,i)),void 0!==i.get(this.G)&&this.G.call(this.ht,void 0),i.set(this.G,t),void 0!==t&&this.G.call(this.ht,t)}else this.G.value=t}get lt(){return"function"==typeof this.G?Ht.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});class Ut{constructor(t,e={}){this.host=t,this.options=e,this.routes=[],this.focusAfterUpdate=!1,this.revision=0,this.scrollPositions=new Map,this.confirmationScroll=0,this.returnToDraft=!1,this.confirmation="",this.notice="",this.back=()=>this.canBack?this.attempt("back",()=>{const t=this.current;this.routes.pop(),this.update(t)}):this.close(),this.close=()=>this.attempt("close",()=>this.forceClose()),this.requestBack=()=>this.back(),this.requestClose=()=>this.close(),this.keepEditing=()=>{this.confirmation="",this.deferred=void 0,this.notice="",this.returnToDraft=!0,this.focusAfterUpdate=!0,this.host.requestUpdate()},this.discardAndContinue=()=>{this.deferred?.()},this.onCancel=t=>{t.preventDefault(),this.confirmation?this.keepEditing():this.close()},this.dialogRef=t=>{const e=t;this.dialog&&e!==this.dialog&&_t(this.dialog),this.dialog=e},t.addController?.(this)}get current(){return this.routes[this.routes.length-1]}get stack(){return[...this.routes]}get active(){return this.routes.length>0}get canBack(){return this.routes.length>1}get generation(){return this.revision}isCurrent(t){return this.active&&t===this.revision}configure(t){this.options=t}update(t){t&&this.dialog&&this.scrollPositions.set(t,this.dialog.querySelector(".family-dialog-body")?.scrollTop||0),this.confirmation="",this.notice="",this.deferred=void 0,this.revision++,this.focusAfterUpdate=!0,this.options.onChange?.(this.current,t),this.host.requestUpdate()}open(t,e){return this.attempt("navigate",()=>{const i=this.current;this.active||(this.opener=e),this.scrollPositions.clear(),this.routes=[t],this.update(i)})}push(t){return this.attempt("navigate",()=>{const e=this.current;this.routes.push(t),this.update(e)})}replace(t){return this.attempt("navigate",()=>{const e=this.current;this.routes.splice(Math.max(0,this.routes.length-1),1,t),this.update(e)})}forceClose(t=!0){if(!this.active)return;const e=this.current;var i;t?(i=this.dialog,i?.open&&i.close()):_t(this.dialog),this.routes=[],this.update(e),this.options.onClose?.()}handoff(t){return this.attempt("close",()=>{this.forceClose(!1),t()})}attempt(t,e){const i=this.active?this.options.guard?.(t,this.current):void 0;if(i?.pending)return this.notice=i.message||"Wait for the current request to finish.",this.host.requestUpdate(),!1;if(i?.dirty){if(!this.confirmation){const t=this.dialog?.getRootNode();this.confirmationFocus=t?.activeElement instanceof HTMLElement?t.activeElement:void 0,this.confirmationScroll=this.dialog?.querySelector(".family-dialog-body")?.scrollTop||0}return this.confirmation=i.message||"Discard unsaved changes?",this.deferred=()=>{const i=this.options.guard?.(t,this.current);if(i?.pending)return this.notice=i.message||"Wait for the current request to finish.",void this.host.requestUpdate();i?.discard?.(),e()},this.focusAfterUpdate=!0,this.host.requestUpdate(),!1}return e(),!0}hostUpdated(){if(this.dialog&&this.active&&($t(this.dialog,{opener:this.opener,onBackdrop:this.close}),this.focusAfterUpdate)){this.focusAfterUpdate=!1;const t=this.dialog.querySelector(".family-dialog-body");if(this.returnToDraft&&(this.returnToDraft=!1,t&&(t.scrollTop=this.confirmationScroll),this.confirmationFocus?.isConnected&&this.dialog.contains(this.confirmationFocus)))return void this.confirmationFocus.focus({preventScroll:!0});t&&!this.confirmation&&this.current&&(t.scrollTop=this.scrollPositions.get(this.current)||0);const e=this.dialog.querySelector("[data-family-initial-focus]");(this.confirmation?this.dialog.querySelector("[data-family-keep]"):e||this.dialog.querySelector("[data-family-heading]"))?.focus({preventScroll:!0})}}hostDisconnected(){_t(this.dialog),this.dialog=void 0,this.routes=[],this.scrollPositions.clear(),this.confirmationFocus=void 0,this.returnToDraft=!1,this.deferred=void 0,this.confirmation="",this.notice="",this.revision++}}function Rt(t,e){return t.active?W`<dialog
+ */const Ct=(t,e)=>{const i=t._$AN;if(void 0===i)return!1;for(const t of i)t._$AO?.(e,!1),Ct(t,e);return!0},Et=t=>{let e,i;do{if(void 0===(e=t._$AM))break;i=e._$AN,i.delete(t),t=e}while(0===i?.size)},St=t=>{for(let e;e=t._$AM;t=e){let i=e._$AN;if(void 0===i)e._$AN=i=new Set;else if(i.has(t))break;i.add(t),Pt(e)}};function zt(t){void 0!==this._$AN?(Et(this),this._$AM=t,St(this)):this._$AM=t}function Tt(t,e=!1,i=0){const a=this._$AH,o=this._$AN;if(void 0!==o&&0!==o.size)if(e)if(Array.isArray(a))for(let t=i;t<a.length;t++)Ct(a[t],!1),Et(a[t]);else null!=a&&(Ct(a,!1),Et(a));else Ct(this,t)}const Pt=t=>{t.type==kt&&(t._$AP??=Tt,t._$AQ??=zt)};class Nt extends At{constructor(){super(...arguments),this._$AN=void 0}_$AT(t,e,i){super._$AT(t,e,i),St(this),this.isConnected=t._$AU}_$AO(t,e=!0){t!==this.isConnected&&(this.isConnected=t,t?this.reconnected?.():this.disconnected?.()),e&&(Ct(this,t),Et(this))}setValue(t){if((t=>void 0===t.strings)(this._$Ct))this._$Ct._$AI(t,this);else{const e=[...this._$Ct._$AH];e[this._$Ci]=t,this._$Ct._$AI(e,this,0)}}disconnected(){}reconnected(){}}const Ht=new WeakMap,Ot=(t=>(...e)=>({_$litDirective$:t,values:e}))(class extends Nt{render(t){return G}update(t,[e]){const i=e!==this.G;return i&&this.rt(void 0),(i||this.lt!==this.ct)&&(this.G=e,this.ht=t.options?.host,this.rt(this.ct=t.element)),G}rt(t){if(void 0!==this.G)if(this.isConnected||(t=void 0),"function"==typeof this.G){const e=this.ht??globalThis;let i=Ht.get(e);void 0===i&&(i=new WeakMap,Ht.set(e,i)),void 0!==i.get(this.G)&&this.G.call(this.ht,void 0),i.set(this.G,t),void 0!==t&&this.G.call(this.ht,t)}else this.G.value=t}get lt(){return"function"==typeof this.G?Ht.get(this.ht??globalThis)?.get(this.G):this.G?.value}disconnected(){this.lt===this.ct&&this.rt(void 0)}reconnected(){this.rt(this.ct)}});class Ut{constructor(t,e={}){this.host=t,this.options=e,this.routes=[],this.focusAfterUpdate=!1,this.revision=0,this.scrollPositions=new Map,this.confirmationScroll=0,this.returnToDraft=!1,this.confirmation="",this.notice="",this.back=()=>this.canBack?this.attempt("back",()=>{const t=this.current;this.routes.pop(),this.update(t)}):this.close(),this.close=()=>this.attempt("close",()=>this.forceClose()),this.requestBack=()=>this.back(),this.requestClose=()=>this.close(),this.keepEditing=()=>{this.confirmation="",this.deferred=void 0,this.notice="",this.returnToDraft=!0,this.focusAfterUpdate=!0,this.host.requestUpdate()},this.discardAndContinue=()=>{this.deferred?.()},this.onCancel=t=>{t.preventDefault(),this.confirmation?this.keepEditing():this.close()},this.dialogRef=t=>{const e=t;this.dialog&&e!==this.dialog&&_t(this.dialog),this.dialog=e},t.addController?.(this)}get current(){return this.routes[this.routes.length-1]}get stack(){return[...this.routes]}get active(){return this.routes.length>0}get canBack(){return this.routes.length>1}get generation(){return this.revision}isCurrent(t){return this.active&&t===this.revision}configure(t){this.options=t}update(t){t&&this.dialog&&this.scrollPositions.set(t,this.dialog.querySelector(".family-dialog-body")?.scrollTop||0),this.confirmation="",this.notice="",this.deferred=void 0,this.revision++,this.focusAfterUpdate=!0,this.options.onChange?.(this.current,t),this.host.requestUpdate()}open(t,e){return this.attempt("navigate",()=>{const i=this.current;this.active||(this.opener=e),this.scrollPositions.clear(),this.routes=[t],this.update(i)})}push(t){return this.attempt("navigate",()=>{const e=this.current;this.routes.push(t),this.update(e)})}replace(t){return this.attempt("navigate",()=>{const e=this.current;this.routes.splice(Math.max(0,this.routes.length-1),1,t),this.update(e)})}forceClose(t=!0){if(!this.active)return;const e=this.current;var i;t?(i=this.dialog,i?.open&&i.close()):_t(this.dialog),this.routes=[],this.update(e),this.options.onClose?.()}handoff(t){return this.attempt("close",()=>{this.forceClose(!1),t()})}attempt(t,e){const i=this.active?this.options.guard?.(t,this.current):void 0;if(i?.pending)return this.notice=i.message||"Wait for the current request to finish.",this.host.requestUpdate(),!1;if(i?.dirty){if(!this.confirmation){const t=this.dialog?.getRootNode();this.confirmationFocus=t?.activeElement instanceof HTMLElement?t.activeElement:void 0,this.confirmationScroll=this.dialog?.querySelector(".family-dialog-body")?.scrollTop||0}return this.confirmation=i.message||"Discard unsaved changes?",this.deferred=()=>{const i=this.options.guard?.(t,this.current);if(i?.pending)return this.notice=i.message||"Wait for the current request to finish.",void this.host.requestUpdate();i?.discard?.(),e()},this.focusAfterUpdate=!0,this.host.requestUpdate(),!1}return e(),!0}hostUpdated(){if(this.dialog&&this.active&&($t(this.dialog,{opener:this.opener,onBackdrop:this.close}),this.focusAfterUpdate)){this.focusAfterUpdate=!1;const t=this.dialog.querySelector(".family-dialog-body");if(this.returnToDraft&&(this.returnToDraft=!1,t&&(t.scrollTop=this.confirmationScroll),this.confirmationFocus?.isConnected&&this.dialog.contains(this.confirmationFocus)))return void this.confirmationFocus.focus({preventScroll:!0});t&&!this.confirmation&&this.current&&(t.scrollTop=this.scrollPositions.get(this.current)||0);const e=this.dialog.querySelector("[data-family-initial-focus]");(this.confirmation?this.dialog.querySelector("[data-family-keep]"):e||this.dialog.querySelector("[data-family-heading]"))?.focus({preventScroll:!0})}}hostDisconnected(){_t(this.dialog),this.dialog=void 0,this.routes=[],this.scrollPositions.clear(),this.confirmationFocus=void 0,this.returnToDraft=!1,this.deferred=void 0,this.confirmation="",this.notice="",this.revision++}}function Rt(t,e){return t.active?W`<dialog
     class="family-dialog ${e.long?"long":""} ${e.className||""}"
     id=${e.id||G}
     style=${e.wide?"--family-dialog-width:720px":""}
@@ -547,7 +589,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
  * @license
  * Copyright 2018 Google LLC
  * SPDX-License-Identifier: BSD-3-Clause
- */const Mt=t=>t??G,It=s`
+ */const It=t=>t??G,Mt=s`
   .family-level-meter {
     position: relative;
     height: 6px;
@@ -588,30 +630,46 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       transition: none;
     }
   }
-`,qt={accent:"mdi:information-outline",success:"mdi:check-circle-outline",caution:"mdi:alert-outline",warning:"mdi:alert-outline",error:"mdi:alert-circle-outline",unavailable:"mdi:help-circle-outline"},Dt=t=>t?W`<ha-icon .icon=${t} aria-hidden="true"></ha-icon>`:G;function jt(){return W`<span class="family-pending-indicator" aria-hidden="true"></span>`}function Bt(t){return W`<button
+`,Dt={accent:"mdi:information-outline",success:"mdi:check-circle-outline",caution:"mdi:alert-outline",warning:"mdi:alert-outline",error:"mdi:alert-circle-outline",unavailable:"mdi:help-circle-outline"},qt=t=>t?W`<ha-icon .icon=${t} aria-hidden="true"></ha-icon>`:G;function Lt(){return W`<span class="family-pending-indicator" aria-hidden="true"></span>`}function jt(t){return t.icon?W`<span
+        class=${t.on?"family-row-disc on":"family-row-disc"}
+        data-tone=${t.on?"neutral":t.tone||"neutral"}
+        data-device-tone=${It(t.on?t.activeTone||"on":void 0)}
+        >${qt(t.icon)}</span
+      >`:G}const Bt=(t,e)=>W`<span class="family-control-copy"
+  ><strong>${t}</strong>${e?W`<small>${e}</small>`:G}</span
+>`;function Wt(t){const e=W`<span class="family-fact-label">${t.label}</span
+    ><strong class=${t.missing?"family-fact-value family-unavailable":"family-fact-value"}
+      >${t.value}${t.unit&&!t.missing?W`<small>${t.unit}</small>`:G}</strong
+    >`,i=`family-fact ${t.className||""}`.trim();return t.onClick?W`<button
+        type="button"
+        class=${i}
+        aria-label=${It(t.ariaLabel)}
+        aria-haspopup=${It(t.hasPopup)}
+        @click=${t.onClick}
+      >${e}<ha-icon class="family-row-next" .icon=${gt.next} aria-hidden="true"></ha-icon></button>`:W`<div class=${i}>${e}</div>`}function Ft(t){return W`<button
     type="button"
     class="family-action ${function(t){return t.emphasis&&"secondary"!==t.emphasis?t.emphasis:[t.primary?"primary":"",t.destructive?"destructive":""].filter(Boolean).join(" ")}(t)} ${t.className||""}"
     title=${t.title||t.label}
-    aria-label=${Mt(t.ariaLabel)}
-    aria-haspopup=${Mt(t.hasPopup)}
+    aria-label=${It(t.ariaLabel)}
+    aria-haspopup=${It(t.hasPopup)}
     ?data-family-initial-focus=${!!t.initialFocus}
     ?disabled=${!!t.disabled&&!t.pending}
     aria-disabled=${t.disabled||t.pending?"true":"false"}
     aria-busy=${t.pending?"true":"false"}
     @click=${t.pending?G:t.onClick}
   >
-    ${t.pending?jt():Dt(t.icon)}${t.pending?t.pendingLabel||"Saving…":t.label}
-  </button>`}function Lt(t){const e=t.ariaLabel?[t.ariaLabel,t.secondary].filter(Boolean).join(", "):void 0,i=W`${Dt(t.icon)}<span
+    ${t.pending?Lt():qt(t.icon)}${t.pending?t.pendingLabel||"Saving…":t.label}
+  </button>`}function Gt(t){const e=t.ariaLabel?[t.ariaLabel,t.secondary].filter(Boolean).join(", "):void 0,i=W`${qt(t.icon)}<span
       class="family-chip-text"
-      aria-hidden=${Mt(e?"true":void 0)}
+      aria-hidden=${It(e?"true":void 0)}
       ><span>${t.label}</span>${t.secondary?W`<span class="family-chip-secondary">${t.secondary}</span>`:G}</span
     >${e&&!t.onClick?W`<span class="family-visually-hidden">${e}</span>`:G}`,a=`family-chip ${t.className||""}`;return t.onClick?W`<button
         type="button"
         class=${a}
         data-tone=${t.tone||"neutral"}
         title=${t.title||t.label}
-        aria-label=${Mt(e)}
-        aria-haspopup=${Mt(t.hasPopup)}
+        aria-label=${It(e)}
+        aria-haspopup=${It(t.hasPopup)}
         @click=${t.onClick}
       >
         ${i}
@@ -620,29 +678,20 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
         data-tone=${t.tone||"neutral"}
         title=${t.title||t.label}
         >${i}</span
-      >`}function Wt(t){const e=t.tone||"neutral",i=!1===t.icon?void 0:t.icon||qt[e],a=[...t.action?[t.action]:[],...t.actions||[]];return W`<div
+      >`}function Vt(t){const e=t.tone||"neutral",i=!1===t.icon?void 0:t.icon||Dt[e],a=[...t.action?[t.action]:[],...t.actions||[]];return W`<div
     class="family-notice ${t.className||""}"
     data-tone=${e}
     role=${t.role||("error"===e?"alert":"status")}
   >
     ${i?W`<ha-icon class="family-notice-icon" .icon=${i} aria-hidden="true"></ha-icon>`:G}<div class="family-notice-content">
       ${t.title?W`<strong class="family-notice-title">${t.title}</strong>`:G}<span class="family-notice-message">${t.message}</span>${t.body?W`<div class="family-notice-body">${t.body}</div>`:G}
-    </div>${a.length?W`<div class="family-notice-actions">${a.map(t=>Bt(t))}</div>`:G}
-  </div>`}function Ft(t){return"loading"===t.state?W`<div class="family-async-state" role="status">
-      ${jt()}<span>${t.message||"Loading…"}</span>
+    </div>${a.length?W`<div class="family-notice-actions">${a.map(t=>Ft(t))}</div>`:G}
+  </div>`}function Xt(t){return"loading"===t.state?W`<div class="family-async-state" role="status">
+      ${Lt()}<span>${t.message||"Loading…"}</span>
     </div>`:"empty"===t.state?W`<div class="family-async-state" role="status">
       <span>${t.message||"Nothing to show yet"}</span>
-    </div>`:Wt({tone:"error",message:t.message||"Could not load data",action:t.onRetry?{label:t.retryLabel||"Try again",icon:"mdi:refresh",onClick:t.onRetry,pending:t.retrying,pendingLabel:"Retrying…"}:void 0})}function Gt(t){return W`<section class="family-disclosure">
-    <button
-      class="family-disclosure-toggle"
-      type="button"
-      aria-expanded=${String(t.expanded)}
-      @click=${t.onToggle}
-    >
-      ${t.icon?W`<span class="family-row-disc" data-tone="neutral">${Dt(t.icon)}</span>`:G}<span class="family-disclosure-label">${t.label}</span>${t.summary??G}${Dt(t.expanded?"mdi:chevron-up":"mdi:chevron-down")}</button
-    >${t.expanded?W`<div>${t.content}</div>`:G}
-  </section>`}const Vt=s`
-  ${It}
+    </div>`:Vt({tone:"error",message:t.message||"Could not load data",action:t.onRetry?{label:t.retryLabel||"Try again",icon:"mdi:refresh",onClick:t.onRetry,pending:t.retrying,pendingLabel:"Retrying…"}:void 0})}const Yt=s`
+  ${Mt}
   .family-pending-indicator {
     display: inline-block;
     width: 22px;
@@ -684,22 +733,17 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   }
   .family-toggle[aria-pressed="true"] {
     background: color-mix(in srgb, var(--primary-color) 16%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-color) 40%, transparent);
+    box-shadow: inset 0 0 0 1px var(--family-accent-text);
+    /* Forced colours drop the tint and the ring. */
+    outline: 1px solid transparent;
+    outline-offset: -1px;
+  }
+  .family-toggle[aria-pressed="true"]:focus-visible {
+    outline: 3px solid var(--primary-color);
+    outline-offset: 3px;
   }
   .family-toggle[aria-pressed="true"] ha-icon {
-    color: var(--primary-color);
-  }
-  /*
-   * Unpressed, the check keeps its slot (so selecting never changes the pill's width,
-   * whatever padding a card sets) and the label is shifted by half that slot
-   * (22px icon + 8px gap) so it reads centred. translate does not affect layout.
-   * Low specificity: a left-aligned option list can reset it with "translate: none".
-   */
-  .family-toggle[aria-pressed="false"] .family-toggle-check {
-    visibility: hidden;
-  }
-  .family-toggle:where([aria-pressed="false"]:has(> .family-toggle-check)) > :where(:not(.family-toggle-check)) {
-    translate: 15px 0;
+    color: var(--family-accent-text);
   }
   .family-chip .family-visually-hidden {
     position: absolute;
@@ -810,28 +854,105 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     font-size: 13px;
     line-height: 1.5;
   }
-  .family-disclosure-toggle {
+  .family-disclosure.family-surface > .family-disclosure-toggle {
+    min-height: 56px;
+    padding: 10px 12px;
+    border-radius: inherit;
+  }
+  .family-disclosure.family-surface > .family-disclosure-content {
+    padding: 0 12px 10px;
+  }
+
+  /* A dialog page is a column of these: settings, facts or a note, each group on one tile face. */
+  .family-group {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+  .family-group > :is(h2, h3) {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  .family-facts {
+    display: grid;
+    min-width: 0;
+  }
+  /* A group of facts only: their own height is the space above and below. */
+  .family-group:has(> .family-facts:only-child) {
+    padding-block: 2px;
+  }
+  .family-fact {
     display: flex;
     align-items: center;
-    gap: 8px;
-    min-height: 44px;
+    justify-content: space-between;
+    gap: 12px;
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    margin: 0;
+    padding: 6px 0;
     border: 0;
+    color: var(--primary-text-color);
     background: transparent;
-    color: inherit;
-    text-align: start;
     font: inherit;
-    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    text-align: start;
   }
-  .family-disclosure-label {
-    flex: 1;
-    font-size: 14px;
+  .family-fact + .family-fact {
+    border-top: 1px solid color-mix(in srgb, var(--primary-text-color) 7%, transparent);
+  }
+  .family-fact-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: var(--secondary-text-color);
+    overflow-wrap: anywhere;
+  }
+  .family-fact-value {
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 62%;
     font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    overflow-wrap: anywhere;
   }
-  .family-disclosure-toggle > ha-icon {
-    width: 22px;
-    height: 22px;
-    --mdc-icon-size: 22px;
+  .family-fact-value.family-unavailable {
+    font-weight: 400;
+  }
+  .family-fact-value small {
+    margin-inline-start: 3px;
+    color: var(--secondary-text-color);
+    font-size: 12px;
+    font-weight: 400;
+  }
+  .family-fact > .family-row-next {
+    --family-row-icon-size: 18px;
+    margin-inline-start: -4px;
+  }
+  button.family-fact {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.family-fact:focus-visible {
+    border-radius: 8px;
+    outline: 3px solid var(--primary-color);
+    outline-offset: 2px;
+  }
+  /* An explanation under the group it belongs to. */
+  .family-hint {
+    margin: 0;
+    padding-inline: 12px;
+    color: var(--secondary-text-color);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .family-group > .family-hint {
+    padding-inline: 0;
   }
   .family-dialog-header h2 {
     flex: 1;
@@ -839,7 +960,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   .family-dialog [hidden] {
     display: none !important;
   }
-`;function Xt(t){const{field:e}=t,i=!!t.disabled||!!t.pending,a=(e,a)=>W`<button
+`;function Zt(t){const{field:e}=t,i=!!t.disabled||!!t.pending,a=(e,a)=>W`<button
     type="button"
     data-step=${e<0?"down":"up"}
     aria-label=${`${e<0?"Decrease":"Increase"} ${t.label}`}
@@ -859,9 +980,9 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
             type="number"
             inputmode="numeric"
             aria-label=${t.unit?`${t.label}, ${t.unit}`:t.label}
-            min=${Mt(e.min)}
-            max=${Mt(e.max)}
-            step=${Mt(e.step)}
+            min=${It(e.min)}
+            max=${It(e.max)}
+            step=${It(e.step)}
             .value=${void 0===e.value?"":String(e.value)}
             ?disabled=${i}
             @input=${t=>{const i=t.target.valueAsNumber;Number.isFinite(i)&&e.onInput?.(i)}}
@@ -871,23 +992,10 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
           >${t.value}${t.unit?W`<small>${t.unit}</small>`:G}</output
         >`}
     ${a(1,!1!==t.canIncrease)}
-  </div>`}function Yt(t){return W`<div class="family-control-row ${t.className||""}">
-    ${Kt(t.icon,t.tone)}<span class="family-control-copy"
-      ><strong>${t.label}</strong>${t.secondary?W`<small>${t.secondary}</small>`:G}</span
-    >
+  </div>`}function Kt(t){const e=W`${jt(t)}${Bt(t.label,t.secondary)}`;return W`<div class="family-control-row ${t.className||""}">
+    ${t.for?W`<label class="family-control-label" for=${t.for}>${e}</label>`:e}
     <div class="family-control-end">${t.control}</div>
-  </div>`}const Kt=(t,e="neutral")=>t?W`<span class="family-row-disc" data-tone=${e}><ha-icon .icon=${t} aria-hidden="true"></ha-icon></span>`:G;function Jt(t){return W`<button
-    type="button"
-    class="family-row family-navigation-row ${!1===t.surface?"":"family-surface"} ${t.className||""}"
-    aria-label=${Mt(t.ariaLabel)}
-    aria-haspopup=${Mt(void 0)}
-    ?disabled=${!!t.disabled}
-    @click=${t.onClick}
-  >
-    ${Kt(t.icon,t.tone)}${e=t.label,i=t.secondary,W`<span class="family-control-copy"
-  ><strong>${e}</strong>${i?W`<small>${i}</small>`:G}</span
->`}${t.trailing?W`<span class="family-row-trailing">${t.trailing}</span>`:G}<ha-icon class="family-row-next" .icon=${gt.next} aria-hidden="true"></ha-icon>
-  </button>`;var e,i}const Zt=s`
+  </div>`}const Jt=s`
   .family-stepper {
     display: inline-flex;
     align-items: center;
@@ -964,6 +1072,20 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     min-width: 0;
     font-size: 13px;
   }
+  /* The disc stands beside both lines, as in the rows around it. */
+  .family-range.with-disc {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .family-range.with-disc > .family-row-disc {
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .family-range-label {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.35;
+  }
   .family-range-head {
     display: flex;
     align-items: center;
@@ -977,14 +1099,65 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     gap: 8px;
     font-variant-numeric: tabular-nums;
   }
+  /* The track and fill of levelMeter with a thumb on it: the browser's own track is nearly black
+     in a light theme and brown in a dark one. */
   .family-range input {
+    --thumb: 20px;
+    --stop: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--family-range-fill, 0));
+    --rail: color-mix(in srgb, var(--primary-text-color) 12%, transparent);
+    --fill: var(--family-range-color, var(--primary-color));
+    --to: right;
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
     width: 100%;
+    min-width: 0;
     height: 44px;
     margin: 0;
-    accent-color: var(--primary-color);
+    border-radius: 8px;
+    background: transparent;
     cursor: pointer;
     /* Vertical page scrolling still starts on the slider. */
     touch-action: pan-y;
+  }
+  .family-range input:dir(rtl) {
+    --to: left;
+  }
+  .family-range input::-webkit-slider-runnable-track {
+    box-sizing: border-box;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to var(--to), var(--fill) var(--stop), var(--rail) var(--stop));
+    /* Forced colours drop the fill. */
+    outline: 1px solid transparent;
+  }
+  .family-range input::-moz-range-track {
+    box-sizing: border-box;
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to var(--to), var(--fill) var(--stop), var(--rail) var(--stop));
+    outline: 1px solid transparent;
+  }
+  .family-range input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((6px - var(--thumb)) / 2);
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--fill);
+    background-clip: border-box;
+  }
+  .family-range input::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: var(--fill);
+    background-clip: border-box;
   }
   .family-range input[aria-disabled="true"] {
     cursor: default;
@@ -997,9 +1170,19 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     gap: 8px 12px;
     min-height: 44px;
   }
+  .family-control-label {
+    display: flex;
+    flex: 1 1 124px;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 44px;
+    cursor: pointer;
+  }
+  /* The name keeps a narrow column before its control moves to the next line. */
   .family-control-copy {
     display: grid;
-    flex: 1 1 120px;
+    flex: 1 1 76px;
     gap: 2px;
     min-width: 0;
   }
@@ -1170,7 +1353,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     color: var(--secondary-text-color);
     background: var(--disc-rest);
   }
-  .family-row-disc:not([data-tone="neutral"]) {
+  .family-row-disc[data-tone]:not([data-tone="neutral"]) {
     color: var(--family-tone);
     background: color-mix(in srgb, var(--family-tone) 16%, transparent);
   }
@@ -1308,18 +1491,18 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   }
 `;function ae(t){return W`<div class="glow-under" style=${t.style} aria-hidden="true">
     ${t.overlay}
-  </div>`}const oe="Unavailable",re="Not configured";const ne=/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;const se=t=>"none"!==t?.locale?.number_format;function le(t,e,i={}){const a=function(t){if("number"==typeof t)return Number.isFinite(t)?t:void 0;if("string"!=typeof t||!ne.test(t.trim()))return;const e=Number(t.trim());return Number.isFinite(e)?e:void 0}(e);if(void 0===a)return oe;const o=function(t){try{return t()}catch{return oe}}(()=>new Intl.NumberFormat(function(t){switch(t?.locale?.number_format){case"comma_decimal":case"none":return"en-US";case"decimal_comma":return"de";case"space_comma":return"fr";case"system":return;default:return(t=>t?.locale?.language||t?.language||"en")(t)}}(t),{minimumFractionDigits:i.digits??i.minimumFractionDigits,maximumFractionDigits:i.digits??i.maximumFractionDigits,signDisplay:i.signDisplay,useGrouping:se(t)}).format(a));return i.unit&&o!==oe?`${o} ${i.unit}`:o}function ce(t){const e=t.unavailable?"mdi:alert-circle-outline":t.icon,i=t.controlUnavailable&&!t.unavailable,a=t.controlUnavailableLabel||"Control unavailable",o=t.unavailable?oe:t.state,r=(t.readings||[]).filter(Boolean).slice(0,2),n=["family-device-disc",t.on&&!t.unavailable?"on":"",t.unavailable?"unavailable":""].filter(Boolean).join(" "),s=void 0!==t.value,l=!t.status||"neutral"===t.status||t.on||t.unavailable?void 0:t.status;return W`<div
+  </div>`}const oe="Unavailable",re="Not configured",ne=t=>t?.locale?.language||t?.language||"en";const se=/^[+-]?(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i;function le(t){try{return t()}catch{return oe}}const ce=t=>"none"!==t?.locale?.number_format;function de(t,e,i={}){const a=function(t){if("number"==typeof t)return Number.isFinite(t)?t:void 0;if("string"!=typeof t||!se.test(t.trim()))return;const e=Number(t.trim());return Number.isFinite(e)?e:void 0}(e);if(void 0===a)return oe;const o=le(()=>new Intl.NumberFormat(function(t){switch(t?.locale?.number_format){case"comma_decimal":case"none":return"en-US";case"decimal_comma":return"de";case"space_comma":return"fr";case"system":return;default:return ne(t)}}(t),{minimumFractionDigits:i.digits??i.minimumFractionDigits,maximumFractionDigits:i.digits??i.maximumFractionDigits,signDisplay:i.signDisplay,useGrouping:ce(t)}).format(a));return i.unit&&o!==oe?`${o} ${i.unit}`:o}function he(t,e,i){const a=function(t){if(null==t||""===t)return;const e=t instanceof Date?t:new Date(t);return Number.isFinite(e.getTime())?e:void 0}(e);if(!a)return oe;const o="hour"in i||"minute"in i?function(t){switch(t?.locale?.time_format){case"12":return!0;case"24":return!1;case"system":{const t=new Intl.DateTimeFormat(void 0,{hour:"numeric"}).resolvedOptions().hourCycle;return"h11"===t||"h12"===t}default:return}}(t):void 0,r=void 0===o?{}:{hourCycle:o?"h12":"h23"},n=e=>new Intl.DateTimeFormat(ne(t),{...i,...r,timeZone:e}).format(a);return le(()=>{try{return n(function(t){const e=(new Intl.DateTimeFormat).resolvedOptions().timeZone;if("local"!==t?.locale?.time_zone||!e||"UTC"===e)return t?.config?.time_zone||void 0}(t))}catch{return n(void 0)}})}function pe(t,e,i={}){return he(t,e,{day:"numeric",month:"short",...!1===i.year?{}:{year:"numeric"},hour:"numeric",minute:"2-digit",...i.seconds?{second:"2-digit"}:{}})}function me(t){const e=t.unavailable?"mdi:alert-circle-outline":t.icon,i=t.controlUnavailable&&!t.unavailable,a=t.controlUnavailableLabel||"Control unavailable",o=t.unavailable?oe:t.state,r=(t.readings||[]).filter(Boolean).slice(0,2),n=["family-device-disc",t.on&&!t.unavailable?"on":"",t.unavailable?"unavailable":""].filter(Boolean).join(" "),s=void 0!==t.value,l=!t.status||"neutral"===t.status||t.on||t.unavailable?void 0:t.status;return W`<div
     class=${`family-device-tile ${s?"reading":""} ${t.className||""}`.replace(/\s+/g," ").trim()}
     style=${t.style||G}
   >
     <div class="family-device-layout">
-      ${e||t.pending?W`<span class=${n} data-device-tone=${t.tone||"on"} data-tone=${Mt(l)}
-            >${t.pending?jt():W`<ha-icon .icon=${e} aria-hidden="true"></ha-icon>`}</span
-          >`:G}
+      ${!t.disc||t.pending||t.unavailable?e||t.pending?W`<span class=${n} data-device-tone=${t.tone||"on"} data-tone=${It(l)}
+            >${t.pending?Lt():W`<ha-icon .icon=${e} aria-hidden="true"></ha-icon>`}</span
+          >`:G:t.disc}
       <span class="family-device-text">
         ${t.name?t.shortName?W`<span class="family-device-name full">${t.name}</span
                 ><span class="family-device-name short" aria-hidden="true">${t.shortName}</span>`:W`<span class="family-device-name">${t.name}</span>`:G}
-        ${s&&!t.unavailable?W`<span class="family-device-value"
+        ${t.value&&!t.unavailable?W`<span class="family-device-value"
               >${t.value}${t.unit?W`<small>${t.unit}</small>`:G}</span
             >`:G}
         ${t.body??G}
@@ -1337,7 +1520,20 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
             >${r.map(t=>W`<span>${t}</span>`)}</span
           >`:G}
     </div>
-  </div>`}const de=[vt,bt,xt,ie,Vt,Zt,s`
+  </div>`}const ue=t=>{return e={...t,state:t.secondary,hasPopup:!1===t.hasPopup?void 0:"dialog",nav:t.id},W`<button
+  type="button"
+  class=${e.on?"family-device-face on":"family-device-face"}
+  data-nav=${It(e.nav)}
+  data-action=${It(e.action)}
+  title=${It(e.title)}
+  aria-label=${It(e.ariaLabel)}
+  aria-pressed=${It(void 0===e.pressed?void 0:String(e.pressed))}
+  aria-haspopup=${It(e.hasPopup)}
+  aria-busy=${It(e.pending?"true":void 0)}
+  aria-disabled=${It(e.pending?"true":void 0)}
+  ?disabled=${!(!e.disabled&&!e.unavailable||e.pending)}
+  @click=${t=>{e.pending||e.onClick(t)}}
+>${me({name:e.label,icon:e.icon,state:e.state,on:e.on,tone:e.tone,pending:e.pending,unavailable:e.unavailable})}</button>`;var e};const fe=s`
   /* Every tile of a card stands in this grid, so their edges line up. Three share a row; one or
    * two left over share theirs in halves, and four are two rows of two. Only a single tile takes
    * the whole width. */
@@ -1384,7 +1580,9 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   .family-device-face.on .family-device-readings,
   .family-device-face.on .reading .family-device-name,
   .family-device-face.on .family-device-value small { color: var(--family-muted-active); }
-  .family-device-face:disabled { cursor: default; }
+  /* Only the contents fade: a see-through face would show a neighbour's glow. */
+  .family-device-face:disabled { cursor: default; opacity: 1; }
+  .family-device-face:disabled:not([aria-busy="true"]) > .family-device-tile:not(:has(.family-device-disc.unavailable)) { opacity: 0.45; }
   /* A command on its way stays fully readable, also where the card dims its disabled buttons. */
   .family-device-face[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
   .family-device-face:focus-visible { outline: 3px solid var(--primary-color); outline-offset: -3px; }
@@ -1428,14 +1626,9 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     --mdc-icon-size: var(--glyph);
     color: inherit;
   }
-  .family-device-disc.on { background: var(--switch-on-color, #ffc107); color: var(--icon-on-fill); }
-  .family-device-disc.on[data-device-tone="power"] { background: var(--switch-smart-on-color, #00c853); }
-  .family-device-disc.on[data-device-tone="alert"] {
-    background: var(--switch-lock-unlocked-color, #e53935);
-    color: var(--status-icon-on-color, #ffffff);
-  }
-  .family-device-disc.on[data-device-tone="heat"] { background: var(--status-heat-color, #ff7043); }
-  .family-device-disc.on[data-device-tone="active"] { background: var(--family-active); }
+  /* The main tile of a card: one size for its disc everywhere. */
+  .family-device-disc.large { --disc: 52px; }
+  .family-device-disc.large ha-icon { --glyph: 30px; }
   .family-device-disc[data-tone] {
     background: color-mix(in srgb, var(--family-tone) 18%, transparent);
     color: color-mix(in srgb, var(--family-tone) 70%, var(--primary-text-color));
@@ -1545,11 +1738,13 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     .family-device-layout { column-gap: 4px; padding: 6px 3px 6px clamp(3px, calc(100cqi - 94px), 8px); }
     .family-device-disc { --disc: 24px; }
     .family-device-name { -webkit-line-clamp: 3; -webkit-hyphens: auto; hyphens: auto; }
+    /* "Unavailable" is just wider than the text column. */
+    .family-device-disc.unavailable + .family-device-text .family-device-state { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .family-device-disc, .family-device-face { transition: none; }
   }
-`,s`
+`,ge=new Set(["","unavailable","unknown","offline","none"]),ye=new Set(["button","input_button","scene","event"]),ve=/^\d{4}-\d{2}-\d{2}T/,be=t=>t.split(".")[0];function xe(t){const e=String(t??"").replace(/_/g," ").trim();return e?e.charAt(0).toUpperCase()+e.slice(1):""}function we(t,e){if(!e||!t)return!1;const i=t.states?.[e];if(!i)return!0;const a=String(i.state??"").toLowerCase();return("unknown"!==a||!ye.has(be(e)))&&ge.has(a)}function $e(t,e){if(!e||!t)return"";if(we(t,e))return oe;if(ye.has(be(e)))return"";const i=t.states?.[e],a=String(i?.state??"");if(ve.test(a))return"";if("function"==typeof t.formatEntityState){const e=t.formatEntityState(i);if(e)return String(e)}return xe(a)}const _e=[vt,bt,xt,ie,Yt,Jt,fe,s`
     :host {
       color: var(--primary-text-color, #26352f);
       font-family: var(--family-font);
@@ -1569,29 +1764,19 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       /* Contain decoration at the card boundary; tile gutters stay unclipped. */
       overflow: clip;
     }
-    .outer {
-      container-type: inline-size;
-    }
     .root {
       isolation: isolate;
+    }
+    .root,
+    .panel,
+    .modal-content {
       display: grid;
       gap: var(--tile-gap);
+      min-width: 0;
     }
     button {
-      font: inherit;
-      color: inherit;
-      cursor: pointer;
-      border: 0;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-    }
-    button:disabled {
-      cursor: default;
-      opacity: 0.45;
-    }
-    button:focus-visible {
-      outline: 3px solid var(--primary-color, var(--status-active-color));
-      outline-offset: 3px;
     }
     ha-icon {
       display: inline-flex;
@@ -1599,13 +1784,6 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       height: 22px;
       --mdc-icon-size: 22px;
       flex: 0 0 22px;
-    }
-    .title-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px 8px;
-      min-width: 0;
     }
     /* The state, in the colour of the disc beside it. */
     .state.heat {
@@ -1617,39 +1795,24 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     .state.cool {
       --family-tone: var(--status-cool-color);
     }
-    .panel {
-      display: grid;
-      gap: var(--tile-gap);
-      min-width: 0;
-    }
-    .modal-content {
-      display: grid;
-      gap: var(--tile-gap);
-      min-width: 0;
-    }
-    .family-dialog-body {
-      container-type: inline-size;
-    }
-    /* The main reading: a tile like the others, larger. */
+    /* The main tile: the shape of the others, larger. */
     .comfort {
-      padding: 6px 0 12px;
-    }
-    .comfort.on,
-    .room.on {
-      --secondary-text-color: var(--family-muted-active);
-      background: var(--tile-face-active);
+      display: grid;
+      gap: var(--tile-gap);
+      padding: 12px;
     }
     .comfort-top {
       display: flex;
       align-items: center;
+      gap: 8px;
     }
     .comfort-top .family-chip {
       flex: none;
-      margin-inline-end: 12px;
+    }
+    .comfort .family-device-layout {
+      padding: 0;
     }
     .indoor {
-      --tile-h: 68px;
-      --family-device-icon-size: 32px;
       --family-device-value-size: 38px;
     }
     .indoor .family-device-value {
@@ -1658,88 +1821,12 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     .indoor .family-device-value small {
       font-size: 18px;
     }
-    .comfort .family-control-row {
-      padding: 0 12px;
-    }
-    /* On a phone the name keeps a narrow column, so the stepper stays beside it. */
-    .comfort .family-control-copy,
-    .room .family-control-copy {
-      flex-basis: 80px;
-    }
+    /* A word in the place of the number, as quiet as in a tile. */
     .family-stepper.missing output {
       padding: 0 4px;
       color: var(--secondary-text-color);
       font-size: 12px;
       font-weight: 400;
-    }
-    .section-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 4px 12px 0;
-    }
-    h2 {
-      font-size: 18px;
-      margin: 0;
-      font-weight: 600;
-    }
-    h3 {
-      font-size: 13px;
-      margin: 0 0 4px;
-      font-weight: 650;
-    }
-    .hint {
-      font-size: 12px;
-      color: var(--family-muted);
-      line-height: 1.6;
-      margin: 0;
-      padding: 0 12px;
-    }
-    /* The text and the discs of all rows start on one line. */
-    .group {
-      padding: 12px 12px 4px;
-    }
-    .rows {
-      display: grid;
-      gap: 0;
-    }
-    .data-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 100%;
-      min-height: 44px;
-      gap: 18px;
-      font-size: 12px;
-      background: transparent;
-      text-align: left;
-      padding: 7px 0;
-      border-bottom: 1px solid
-        color-mix(in srgb, var(--primary-text-color) 7%, transparent);
-    }
-    .data-row:last-child {
-      border-bottom: 0;
-    }
-    .data-row span {
-      color: var(--family-muted);
-    }
-    .data-row b {
-      text-align: right;
-      font-weight: 550;
-      overflow-wrap: anywhere;
-      max-width: 60%;
-    }
-    .rooms {
-      display: grid;
-      gap: var(--tile-gap);
-    }
-    .room {
-      padding: 10px 12px;
-    }
-    .room.on .family-row-disc {
-      color: var(--icon-on-fill);
-      background: var(--status-heat-color);
     }
     .room-temp {
       display: block;
@@ -1749,32 +1836,23 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       line-height: 22px;
       font-variant-numeric: tabular-nums;
     }
-    .room-temp.missing {
-      color: var(--family-unavailable);
-      font-size: 12px;
-      font-weight: 400;
+    /* Pump registers open nothing: their values line up with those that have a chevron. */
+    .family-facts:has(> button) > div.family-fact {
+      padding-inline-end: 26px;
     }
-    .settings {
-      display: grid;
-      gap: 16px;
-      padding-bottom: 12px;
+    /* The glow of a heated room stays behind the note below it. */
+    .modal-content > .family-hint {
+      position: relative;
+      z-index: 1;
     }
-    .collapsible {
-      padding: 6px 12px;
-    }
-    .collapsible .family-disclosure-toggle {
-      gap: 12px;
+    /* Groups of facts inside a section that has the face and the inset. */
+    .family-disclosure-content > .family-group {
       padding: 0;
     }
-    .collapsible h3 {
-      margin-top: 12px;
-    }
-    .collapsible .hint {
-      padding: 8px 0 4px;
-    }
-    .history {
-      display: grid;
-      gap: var(--tile-gap);
+    /* The result of a command stays in view in a long list of rooms. */
+    .modal-content > .feedback {
+      position: sticky;
+      bottom: 0;
     }
     @media (prefers-reduced-motion: reduce) {
       * {
@@ -1782,24 +1860,24 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
         transition: none !important;
       }
     }
-  `],he={indoor:["Indoor temperature","sensor","sensor.home_temperature_average"],outdoor:["Outdoor temperature","sensor","sensor.bt1_outdoor_temperature_40004"],target:["House comfort target","input_number","input_number.indoor_target_temperature"],autopilot:["Autopilot master","input_boolean","input_boolean.nibe_autopilot_state"],heater_cap:["Heater user cap","input_number","input_number.nibe_max_add_heat_kw"],bias:["Manual heat trim","input_number","input_number.nibe_heat_bias"],priority:["Operating priority","sensor","sensor.prio_43086"],alarm:["Active alarm code","sensor","sensor.alarm_45001"],mode:["Operating mode","select","select.operational_mode_47137"],hot_water:["DHW charging (BT6)","sensor","sensor.bt6_hw_load_40014"],tank_top:["DHW tank top (BT7)","sensor","sensor.bt7_hw_top_40013"],periodic_enabled:["Periodic boost enabled","switch","switch.periodic_hw_47050"],periodic_interval:["Periodic interval","number","number.periodic_hw_interval_47051"],periodic_stop:["Periodic stop setting","number","number.stop_temperature_periodic_hw_47046"],circuit_power:["Whole heat-pump circuit input","sensor","sensor.nibe_circuit_input_power_kw"],compressor_power:["Compressor input","sensor","sensor.compr_in_power_43141"],heater_power:["Electric heater input","sensor","sensor.int_el_add_power_43084"],heater_permission:["Controller heater permission","number","number.max_int_add_power_47212"],allowance:["Electrical allowance","sensor","sensor.nibe_electrical_allowance_kw"],mains_fresh:["Mains readings fresh","binary_sensor","binary_sensor.nibe_mains_fresh"],frequency:["Compressor actual","sensor","sensor.compressor_frequency_actual_43136"],frequency_limit:["Controller frequency cap","number","number.max_comp_freq_47104"],supply:["Supply (BT2)","sensor","sensor.bt2_supply_temp_s1_40008"],return:["Return (BT3)","sensor","sensor.eb100_ep14_bt3_return_temp_40012"],supply_target:["Calculated supply","sensor","sensor.calc_supply_s1_43009"],supply_ceiling:["Supply target ceiling","number","number.max_supply_system_1_47019"],offset:["Heating curve offset","number","number.heat_offset_s1_47011"],degree_minutes:["Degree minutes","number","number.degree_minutes_16_bit_43005"],brine_in:["Brine in (BT10)","sensor","sensor.eb100_ep14_bt10_brine_in_temp_40015"],brine_out:["Brine out (BT11)","sensor","sensor.eb100_ep14_bt11_brine_out_temp_40016"],hot_gas:["Hot gas (BT14)","sensor","sensor.eb100_ep14_bt14_hot_gas_temp_40018"],condenser:["Condenser out (BT12)","sensor","sensor.eb100_ep14_bt12_condensor_out_40017"],pump_speed:["Heating pump (GP1)","sensor","sensor.supply_pump_speed_ep14_43437"],brine_speed:["Brine pump (GP2)","sensor","sensor.ep14_gp2_brine_pump_status_ep14_43439"],ready_zones:["Delayed zone requests","sensor","sensor.nibe_ready_zone_count"],warm_guard:["Warm-room guard","input_boolean","input_boolean.nibe_warm_room_guard"],global_hold:["Global fault hold until","input_datetime","input_datetime.nibe_overheat_until"],condenser_hold:["Condenser space-heat hold until","input_datetime","input_datetime.nibe_condenser_hold_until"]},pe=new Set(["target","heater_cap","bias","autopilot"]),me={target:"comfort_target",heater_cap:"heater_cap",bias:"heat_bias",autopilot:"enabled"},ue=new Set([...pe,"indoor","circuit_power","allowance","ready_zones","warm_guard","mains_fresh","global_hold","condenser_hold"]),fe=/^[a-z_]+\.[a-z0-9_]+$/;function ge(t,e=!1){return e?"autopilot"===t?["switch"]:pe.has(t)?["number"]:"warm_guard"===t?["binary_sensor"]:"global_hold"===t||"condenser_hold"===t?["sensor"]:[he[t][1]]:[he[t][1]]}function ye(t,e){const i=t.controller_entity?e?.states[t.controller_entity]:void 0;return we(i)&&!0===i.attributes.nibe_autopilot?i:void 0}function ve(t,e,i){const a=t.entities?.[e];if(void 0!==a)return a??void 0;if(t.controller_entity){const a=ye(t,i)?.attributes.dashboard_entities,o=a?.[e];if("string"==typeof o&&fe.test(o)&&ge(e,!0).some(t=>o.startsWith(`${t}.`)))return o;if(ue.has(e))return}return he[e][2]}function be(t,e,i){const a=ve(t,e,i);if(!a)return;if(!t.controller_entity)return a.startsWith(`${he[e][1]}.`)?he[e][1]:void 0;const o=ye(t,i),r=o?.attributes.dashboard_entities,n=i?.states[a];return r?.[e]===a&&n?.attributes.nibe_autopilot_control===me[e]?a.split(".")[0]:void 0}function xe(t,e){if(void 0!==t.rooms)return t.rooms;const i=ye(t,e)?.attributes.room_entities;return Array.isArray(i)?[...new Set(i.filter(t=>"string"==typeof t&&/^climate\.[a-z0-9_]+$/.test(t)))].map(t=>({entity:t})):[]}function we(t){return!!t&&!["unknown","unavailable",""].includes(t.state.toLowerCase())}function $e(t){if("string"!=typeof t&&"number"!=typeof t||"string"==typeof t&&!t.trim())return;const e=Number(t);return Number.isFinite(e)?e:void 0}function _e(t){return!!t&&!1!==t.connected&&!1!==t.connection?.connected}function ke(t){const e=we(t)?t.state.trim().toUpperCase():"";return"HEAT"===e||"HEATING"===e?{label:"Heating your home",icon:"mdi:radiator",tone:"heat"}:e.includes("HOT WATER")?{label:"Heating hot water",icon:"mdi:water-thermometer",tone:"water"}:"OFF"===e||"STANDBY"===e?{label:"On standby",icon:"mdi:heat-pump-outline",tone:"idle"}:"COOL"===e||"COOLING"===e?{label:"Cooling your home",icon:"mdi:snowflake",tone:"cool"}:{label:e?`Priority: ${t.state}`:"Priority unavailable",icon:"mdi:heat-pump-outline",tone:"idle"}}function Ae(t,e,i=!1){const a=function(t,e=!1){if(!we(t))return;const i=$e(e?t.attributes.temperature:t.state),a=$e(t.attributes[e?"min_temp":"min"]),o=$e(t.attributes[e?"max_temp":"max"]),r=$e(t.attributes[e?"target_temp_step":"step"]);return void 0===i||void 0===a||void 0===o||void 0===r||a>=o||r<=0||r>o-a||i<a||i>o||e&&!(1&Number(t.attributes.supported_features))?void 0:{current:i,min:a,max:o,step:r}}(t,i);if(!a||1!==e&&-1!==e)return;const o=Math.round(1e6*Math.min(a.max,Math.max(a.min,a.current+e*a.step)))/1e6;return o===a.current?void 0:o}function Ee(t,e,i=1){return le(t,e,{minimumFractionDigits:1===i?0:i,maximumFractionDigits:i})}const Ce={heat:"var(--status-heat-color)",water:"var(--family-active)",cool:"var(--status-cool-color)"};let Se=class extends lt{constructor(){super(...arguments),this.page="home",this.flow=new Ut(this,{onClose:()=>{this.expanded=[]}}),this.expanded=[],this.feedback="",this.failed=!1,this.histories=[],this.historyError="",this.historyEmpty=!1,this.historyLoading=!1,this.generation=0}setConfig(t){this.config=function(t){if(!t||"custom:nibe-dashboard"!==t.type)throw new Error("Use type: custom:nibe-dashboard");if(void 0!==t.controller_entity&&("string"!=typeof t.controller_entity||!/^sensor\.[a-z0-9_]+$/.test(t.controller_entity)))throw new Error("controller_entity must be the NIBE Autopilot status sensor");for(const e of["title","subtitle"])if(void 0!==t[e]&&"string"!=typeof t[e])throw new Error(`${e} must be text`);if(void 0!==t.read_only&&"boolean"!=typeof t.read_only)throw new Error("read_only must be true or false");if(void 0!==t.entities&&(!t.entities||Array.isArray(t.entities)||"object"!=typeof t.entities))throw new Error("entities must be a mapping");for(const[e,i]of Object.entries(t.entities??{})){if(!(e in he))throw new Error(`Unknown entity role: ${e}`);if(null===i)continue;const a=ge(e,!!t.controller_entity);if("string"!=typeof i||!fe.test(i)||!a.some(t=>i.startsWith(`${t}.`)))throw new Error(`${e} must be a ${a.join("/")} entity or null`)}if(void 0!==t.rooms&&!Array.isArray(t.rooms))throw new Error("rooms must be a list");for(const e of t.rooms??[]){if(!e||"string"!=typeof e.entity||!/^climate\.[a-z0-9_]+$/.test(e.entity))throw new Error("Each room needs a climate entity");if(void 0!==e.name&&"string"!=typeof e.name)throw new Error("Room name must be text")}if(new Set((t.rooms??[]).map(t=>t.entity)).size!==(t.rooms??[]).length)throw new Error("Room entities must be unique");if(void 0!==t.watch_automations&&(!Array.isArray(t.watch_automations)||t.watch_automations.some(t=>"string"!=typeof t||!/^automation\.[a-z0-9_]+$/.test(t))))throw new Error("watch_automations must contain automation entities");if(void 0!==t.history_hours&&(!Number.isInteger(t.history_hours)||t.history_hours<1||t.history_hours>168))throw new Error("history_hours must be an integer from 1 to 168");return{...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}(t),this.flow.forceClose(!1),this.cancelPending(),this.generation++,this.histories=[],this.historyLoading=!1,this.historyError="",this.historyEmpty=!1,this.feedback=""}getCardSize(){return"home"===this.page?8:11}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}static async getConfigElement(){return await Promise.resolve().then(function(){return Pe}),document.createElement("nibe-dashboard-editor")}static getStubConfig(){return{type:"custom:nibe-dashboard",title:"Heat pump",rooms:[]}}disconnectedCallback(){super.disconnectedCallback(),this.cancelPending(),this.generation++,this.historyLoading=!1}updated(t){if(t.has("hass")){this.acknowledge();for(const t of this.histories)t.hass=this.hass;this.historyEmpty&&this.historyGroups().length&&(this.historyEmpty=!1)}"history"!==this.flow.current||this.histories.length||this.historyLoading||this.historyError||this.historyEmpty||this.loadHistory()}roleId(t){return this.config?ve(this.config,t,this.hass):void 0}get rooms(){return this.config?xe(this.config,this.hass):[]}entity(t){const e=this.roleId(t);return e?this.hass?.states[e]:void 0}value(t,e=1){return this.roleId(t)?function(t,e=1,i){if(!we(t))return oe;const a=$e(t.state);return`${void 0===a?t.state:Ee(i,a,e)}${t.attributes.unit_of_measurement?` ${t.attributes.unit_of_measurement}`:""}`}(this.entity(t),e,this.hass):re}cancelPending(){this.pending?.timer&&clearTimeout(this.pending.timer),this.pending=void 0}canWrite(t){return!this.config?.read_only&&_e(this.hass)&&!this.pending&&!!t&&we(this.hass?.states[t])}acknowledge(){const t=this.pending;if(!t?.accepted)return;const e=this.hass?.states[t.id];if(!we(e))return;const i=t.attribute?e.attributes[t.attribute]:e.state;("number"==typeof t.expected?void 0!==$e(i)&&Math.abs(Number(i)-t.expected)<1e-5:i===t.expected)&&(this.cancelPending(),this.feedback="Setting updated in Home Assistant. Pump response may take time.",this.failed=!1)}async command(t,e,i,a,o,r){if(!this.canWrite(t)||!this.hass)return;const n={id:t,expected:o,attribute:r,accepted:!1};this.pending=n,this.failed=!1,this.feedback="Sending setting to Home Assistant…",n.timer=setTimeout(()=>{this.pending===n&&(this.cancelPending(),this.feedback="No confirmation received. Check the current setting before trying again.",this.failed=!0)},15e3);try{if(await this.hass.callService(e,i,{entity_id:t,...a}),this.pending!==n)return;n.accepted=!0,this.feedback="Request accepted. Waiting for the entity to update…",this.acknowledge()}catch(t){if(this.pending!==n)return;this.cancelPending(),this.failed=!0,this.feedback=`Setting failed: ${t instanceof Error?t.message:"Home Assistant rejected the request"}`}}adjust(t,e){if(!pe.has(t))return;const i=this.roleId(t),a=Ae(this.entity(t),e),o=this.config?be(this.config,t,this.hass):void 0;i&&o&&void 0!==a&&this.command(i,o,"set_value",{value:a},a)}adjustRoom(t,e){if(!this.rooms.some(e=>e.entity===t.entity))return;const i=this.hass?.states[t.entity];if("off"===i?.state)return;const a=Ae(i,e,!0);void 0!==a&&this.command(t.entity,"climate","set_temperature",{temperature:a},a,"temperature")}moreInfo(t){t&&/^(sensor|binary_sensor|climate)\./.test(t)&&this.hass?.states[t]&&this.flow.handoff(()=>this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0})))}show(t,e){"home"===t?(this.flow.close(),this.page=t):this.flow.active?this.flow.push(t):this.flow.open(t,e)}feedbackMessage(){return this.feedback?Wt({message:this.feedback,tone:this.failed?"error":"neutral"}):G}dialog(){const t=this.flow.current;if(!t)return G;const e="rooms"===t?this.roomsPage():"settings"===t?this.settingsPage():"details"===t?this.detailsPage():"water"===t?this.waterPage():this.historyPage();return Rt(this.flow,{title:{rooms:"Rooms",settings:"Settings",details:"Details",history:"History",water:"Hot water"}[t],content:W`<div class="modal-content">
-        ${this.notices()}${e}
-      </div>`,footer:this.feedback?this.feedbackMessage():void 0,wide:"history"===t,long:"history"===t})}stepper(t){const e=this.entity(t),i=this.roleId(t),a=we(e)?$e(e.state):void 0;return Xt({label:he[t][0],value:this.setpoint(a),disabled:!this.canWrite(i)||!this.config||!be(this.config,t,this.hass),canDecrease:void 0!==Ae(e,-1),canIncrease:void 0!==Ae(e,1),pending:!!i&&this.pending?.id===i,onStep:e=>this.adjust(t,e),className:`adjust-${t} ${void 0===a?"missing":""}`})}setpoint(t){return void 0===t?oe:le(this.hass,t,{maximumFractionDigits:2})}notices(){const t=this.entity("alarm"),e=we(t)?$e(t.state):void 0,i=this.config?ye(this.config,this.hass):void 0,a=String(i?.attributes.error||i?.attributes.interlock||"").replaceAll("_"," "),o=(this.config?.controller_entity?[]:this.config?.watch_automations??[]).filter(t=>"on"!==this.hass?.states[t]?.state);return W`${this.config?.controller_entity&&"active"!==i?.state?Wt({tone:"warning",title:i?"monitor"===i.state?"Monitor only":"Controller blocked":"Controller unavailable",message:i?"monitor"===i.state?"The integration is observing without controlling the pump. Complete the ownership review before enabling it.":a||"Check the integration diagnostics before enabling control.":"Integration controls are unavailable; legacy helpers are not used as a fallback."}):G}
-    ${_e(this.hass)?G:Wt({tone:"error",title:"Home Assistant disconnected",message:"Readings may be out of date. Controls are paused."})}
-    ${this.roleId("alarm")&&void 0===e?Wt({tone:"warning",title:"Alarm status unavailable",message:"Check the pump display. Missing telemetry is not an all-clear."}):G}
-    ${void 0!==e&&0!==e?Wt({tone:"error",title:181===e?"Periodic hot-water boost failed":`NIBE alarm ${e}`,message:181===e?"Alarm 181. A successful hygiene cycle has not been confirmed. Check the pump and the cause of the failure.":"Check the pump display and investigate the cause. This card will not reset the alarm."}):G}
-    ${"off"===this.entity("periodic_enabled")?.state?Wt({tone:"warning",title:"Periodic hot-water boost is disabled",message:"Review the hygiene schedule on the pump."}):G}
-    ${!this.config?.controller_entity&&this.roleId("autopilot")&&"on"!==this.entity("autopilot")?.state?Wt({tone:"warning",title:"Autopilot is not active",message:"Check the controller in Home Assistant settings."}):G}
-    ${o.length?Wt({tone:"warning",title:"Controller needs attention",message:`${o.map(t=>String(this.hass?.states[t]?.attributes.friendly_name??t)).join(", ")}: off or unavailable. Autopilot master alone does not prove the controllers are running.`}):G}`}work(){const t=ke(this.entity("priority"));return e=t.tone,i=this.entity("frequency"),"idle"===e||we(i)&&0===$e(i.state)?void 0:t.tone;var e,i}header(){const t=ke(this.entity("priority")),e=this.work();return W`<header class="family-header">
+  `],ke={indoor:["Indoor temperature","sensor","sensor.home_temperature_average"],outdoor:["Outdoor temperature","sensor","sensor.bt1_outdoor_temperature_40004"],target:["House comfort target","input_number","input_number.indoor_target_temperature"],autopilot:["Autopilot master","input_boolean","input_boolean.nibe_autopilot_state"],heater_cap:["Heater user cap","input_number","input_number.nibe_max_add_heat_kw"],bias:["Manual heat trim","input_number","input_number.nibe_heat_bias"],priority:["Operating priority","sensor","sensor.prio_43086"],alarm:["Active alarm code","sensor","sensor.alarm_45001"],mode:["Operating mode","select","select.operational_mode_47137"],hot_water:["DHW charging (BT6)","sensor","sensor.bt6_hw_load_40014"],tank_top:["DHW tank top (BT7)","sensor","sensor.bt7_hw_top_40013"],periodic_enabled:["Periodic boost enabled","switch","switch.periodic_hw_47050"],periodic_interval:["Periodic interval","number","number.periodic_hw_interval_47051"],periodic_stop:["Periodic stop setting","number","number.stop_temperature_periodic_hw_47046"],circuit_power:["Whole heat-pump circuit input","sensor","sensor.nibe_circuit_input_power_kw"],compressor_power:["Compressor input","sensor","sensor.compr_in_power_43141"],heater_power:["Electric heater input","sensor","sensor.int_el_add_power_43084"],heater_permission:["Controller heater permission","number","number.max_int_add_power_47212"],allowance:["Electrical allowance","sensor","sensor.nibe_electrical_allowance_kw"],mains_fresh:["Mains readings fresh","binary_sensor","binary_sensor.nibe_mains_fresh"],frequency:["Compressor actual","sensor","sensor.compressor_frequency_actual_43136"],frequency_limit:["Controller frequency cap","number","number.max_comp_freq_47104"],supply:["Supply (BT2)","sensor","sensor.bt2_supply_temp_s1_40008"],return:["Return (BT3)","sensor","sensor.eb100_ep14_bt3_return_temp_40012"],supply_target:["Calculated supply","sensor","sensor.calc_supply_s1_43009"],supply_ceiling:["Supply target ceiling","number","number.max_supply_system_1_47019"],offset:["Heating curve offset","number","number.heat_offset_s1_47011"],degree_minutes:["Degree minutes","number","number.degree_minutes_16_bit_43005"],brine_in:["Brine in (BT10)","sensor","sensor.eb100_ep14_bt10_brine_in_temp_40015"],brine_out:["Brine out (BT11)","sensor","sensor.eb100_ep14_bt11_brine_out_temp_40016"],hot_gas:["Hot gas (BT14)","sensor","sensor.eb100_ep14_bt14_hot_gas_temp_40018"],condenser:["Condenser out (BT12)","sensor","sensor.eb100_ep14_bt12_condensor_out_40017"],pump_speed:["Heating pump (GP1)","sensor","sensor.supply_pump_speed_ep14_43437"],brine_speed:["Brine pump (GP2)","sensor","sensor.ep14_gp2_brine_pump_status_ep14_43439"],ready_zones:["Delayed zone requests","sensor","sensor.nibe_ready_zone_count"],warm_guard:["Warm-room guard","input_boolean","input_boolean.nibe_warm_room_guard"],global_hold:["Global fault hold until","input_datetime","input_datetime.nibe_overheat_until"],condenser_hold:["Condenser space-heat hold until","input_datetime","input_datetime.nibe_condenser_hold_until"]},Ae=new Set(["target","heater_cap","bias","autopilot"]),Ce={target:"comfort_target",heater_cap:"heater_cap",bias:"heat_bias",autopilot:"enabled"},Ee=new Set([...Ae,"indoor","circuit_power","allowance","ready_zones","warm_guard","mains_fresh","global_hold","condenser_hold"]),Se=/^[a-z_]+\.[a-z0-9_]+$/;function ze(t,e=!1){return e?"autopilot"===t?["switch"]:Ae.has(t)?["number"]:"warm_guard"===t?["binary_sensor"]:"global_hold"===t||"condenser_hold"===t?["sensor"]:[ke[t][1]]:[ke[t][1]]}function Te(t,e){const i=t.controller_entity?e?.states[t.controller_entity]:void 0;return Oe(i)&&!0===i.attributes.nibe_autopilot?i:void 0}function Pe(t,e,i){const a=t.entities?.[e];if(void 0!==a)return a??void 0;if(t.controller_entity){const a=Te(t,i)?.attributes.dashboard_entities,o=a?.[e];if("string"==typeof o&&Se.test(o)&&ze(e,!0).some(t=>o.startsWith(`${t}.`)))return o;if(Ee.has(e))return}return ke[e][2]}function Ne(t,e,i){const a=Pe(t,e,i);if(!a)return;if(!t.controller_entity)return a.startsWith(`${ke[e][1]}.`)?ke[e][1]:void 0;const o=Te(t,i),r=o?.attributes.dashboard_entities,n=i?.states[a];return r?.[e]===a&&n?.attributes.nibe_autopilot_control===Ce[e]?a.split(".")[0]:void 0}function He(t,e){if(void 0!==t.rooms)return t.rooms;const i=Te(t,e)?.attributes.room_entities;return Array.isArray(i)?[...new Set(i.filter(t=>"string"==typeof t&&/^climate\.[a-z0-9_]+$/.test(t)))].map(t=>({entity:t})):[]}function Oe(t){return!!t&&!["unknown","unavailable",""].includes(t.state.toLowerCase())}function Ue(t){if("string"!=typeof t&&"number"!=typeof t||"string"==typeof t&&!t.trim())return;const e=Number(t);return Number.isFinite(e)?e:void 0}function Re(t){return!!t&&!1!==t.connected&&!1!==t.connection?.connected}function Ie(t){const e=Oe(t)?t.state.trim().toUpperCase():"";return"HEAT"===e||"HEATING"===e?{label:"Heating your home",icon:"mdi:radiator",tone:"heat"}:e.includes("HOT WATER")?{label:"Heating hot water",icon:"mdi:water-thermometer",tone:"water"}:"OFF"===e||"STANDBY"===e?{label:"On standby",icon:"mdi:heat-pump-outline",tone:"idle"}:"COOL"===e||"COOLING"===e?{label:"Cooling your home",icon:"mdi:snowflake",tone:"cool"}:{label:e?`Priority: ${t.state}`:"Priority unavailable",icon:"mdi:heat-pump-outline",tone:"idle"}}function Me(t,e,i=!1){const a=function(t,e=!1){if(!Oe(t))return;const i=Ue(e?t.attributes.temperature:t.state),a=Ue(t.attributes[e?"min_temp":"min"]),o=Ue(t.attributes[e?"max_temp":"max"]),r=Ue(t.attributes[e?"target_temp_step":"step"]);return void 0===i||void 0===a||void 0===o||void 0===r||a>=o||r<=0||r>o-a||i<a||i>o||e&&!(1&Number(t.attributes.supported_features))?void 0:{current:i,min:a,max:o,step:r}}(t,i);if(!a||1!==e&&-1!==e)return;const o=Math.round(1e6*Math.min(a.max,Math.max(a.min,a.current+e*a.step)))/1e6;return o===a.current?void 0:o}function De(t,e,i=1){return de(t,e,{minimumFractionDigits:1===i?0:i,maximumFractionDigits:i})}function qe(t,e,i=1){const a=t?.states[e];if(!a||we(t,e))return{value:oe,missing:!0};const o=Ue(a.state),r=a.attributes.unit_of_measurement;return{value:void 0===o?$e(t,e)||pe(t,a.state):De(t,o,i),unit:r?String(r):void 0}}function Le({value:t,unit:e}){return e?`${t} ${e}`:t}const je={heat:"var(--status-heat-color)",water:"var(--family-active)",cool:"var(--status-cool-color)"};let Be=class extends lt{constructor(){super(...arguments),this.page="home",this.flow=new Ut(this,{onClose:()=>{this.expanded=[]}}),this.expanded=[],this.feedback="",this.failed=!1,this.histories=[],this.historyError="",this.historyEmpty=!1,this.historyLoading=!1,this.generation=0}setConfig(t){this.config=function(t){if(!t||"custom:nibe-dashboard"!==t.type)throw new Error("Use type: custom:nibe-dashboard");if(void 0!==t.controller_entity&&("string"!=typeof t.controller_entity||!/^sensor\.[a-z0-9_]+$/.test(t.controller_entity)))throw new Error("controller_entity must be the NIBE Autopilot status sensor");for(const e of["title","subtitle"])if(void 0!==t[e]&&"string"!=typeof t[e])throw new Error(`${e} must be text`);if(void 0!==t.read_only&&"boolean"!=typeof t.read_only)throw new Error("read_only must be true or false");if(void 0!==t.entities&&(!t.entities||Array.isArray(t.entities)||"object"!=typeof t.entities))throw new Error("entities must be a mapping");for(const[e,i]of Object.entries(t.entities??{})){if(!(e in ke))throw new Error(`Unknown entity role: ${e}`);if(null===i)continue;const a=ze(e,!!t.controller_entity);if("string"!=typeof i||!Se.test(i)||!a.some(t=>i.startsWith(`${t}.`)))throw new Error(`${e} must be a ${a.join("/")} entity or null`)}if(void 0!==t.rooms&&!Array.isArray(t.rooms))throw new Error("rooms must be a list");for(const e of t.rooms??[]){if(!e||"string"!=typeof e.entity||!/^climate\.[a-z0-9_]+$/.test(e.entity))throw new Error("Each room needs a climate entity");if(void 0!==e.name&&"string"!=typeof e.name)throw new Error("Room name must be text")}if(new Set((t.rooms??[]).map(t=>t.entity)).size!==(t.rooms??[]).length)throw new Error("Room entities must be unique");if(void 0!==t.watch_automations&&(!Array.isArray(t.watch_automations)||t.watch_automations.some(t=>"string"!=typeof t||!/^automation\.[a-z0-9_]+$/.test(t))))throw new Error("watch_automations must contain automation entities");if(void 0!==t.history_hours&&(!Number.isInteger(t.history_hours)||t.history_hours<1||t.history_hours>168))throw new Error("history_hours must be an integer from 1 to 168");return{...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}(t),this.flow.forceClose(!1),this.cancelPending(),this.generation++,this.histories=[],this.historyLoading=!1,this.historyError="",this.historyEmpty=!1,this.feedback=""}getCardSize(){return"home"===this.page?8:11}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}static async getConfigElement(){return await Promise.resolve().then(function(){return Fe}),document.createElement("nibe-dashboard-editor")}static getStubConfig(){return{type:"custom:nibe-dashboard",title:"Heat pump",rooms:[]}}disconnectedCallback(){super.disconnectedCallback(),this.cancelPending(),this.generation++,this.historyLoading=!1}updated(t){if(t.has("hass")){this.acknowledge();for(const t of this.histories)t.hass=this.hass;this.historyEmpty&&this.historyGroups().length&&(this.historyEmpty=!1)}"history"!==this.flow.current||this.histories.length||this.historyLoading||this.historyError||this.historyEmpty||this.loadHistory()}roleId(t){return this.config?Pe(this.config,t,this.hass):void 0}get rooms(){return this.config?He(this.config,this.hass):[]}entity(t){const e=this.roleId(t);return e?this.hass?.states[e]:void 0}reading(t,e=1){const i=this.roleId(t);return i?qe(this.hass,i,e):{value:re,missing:!0}}cancelPending(){this.pending?.timer&&clearTimeout(this.pending.timer),this.pending=void 0}canWrite(t){return!this.config?.read_only&&Re(this.hass)&&!this.pending&&!!t&&Oe(this.hass?.states[t])}acknowledge(){const t=this.pending;if(!t?.accepted)return;const e=this.hass?.states[t.id];if(!Oe(e))return;const i=t.attribute?e.attributes[t.attribute]:e.state;("number"==typeof t.expected?void 0!==Ue(i)&&Math.abs(Number(i)-t.expected)<1e-5:i===t.expected)&&(this.cancelPending(),this.feedback="Setting updated in Home Assistant. Pump response may take time.",this.failed=!1)}async command(t,e,i,a,o,r){if(!this.canWrite(t)||!this.hass)return;const n={id:t,expected:o,attribute:r,accepted:!1};this.pending=n,this.failed=!1,this.feedback="Sending setting to Home Assistant…",n.timer=setTimeout(()=>{this.pending===n&&(this.cancelPending(),this.feedback="No confirmation received. Check the current setting before trying again.",this.failed=!0)},15e3);try{if(await this.hass.callService(e,i,{entity_id:t,...a}),this.pending!==n)return;n.accepted=!0,this.feedback="Request accepted. Waiting for the entity to update…",this.acknowledge()}catch(t){if(this.pending!==n)return;this.cancelPending(),this.failed=!0,this.feedback=`Setting failed: ${t instanceof Error?t.message:"Home Assistant rejected the request"}`}}adjust(t,e){if(!Ae.has(t))return;const i=this.roleId(t),a=Me(this.entity(t),e),o=this.config?Ne(this.config,t,this.hass):void 0;i&&o&&void 0!==a&&this.command(i,o,"set_value",{value:a},a)}adjustRoom(t,e){if(!this.rooms.some(e=>e.entity===t.entity))return;const i=this.hass?.states[t.entity];if("off"===i?.state)return;const a=Me(i,e,!0);void 0!==a&&this.command(t.entity,"climate","set_temperature",{temperature:a},a,"temperature")}moreInfo(t){t&&/^(sensor|binary_sensor|climate)\./.test(t)&&this.hass?.states[t]&&this.flow.handoff(()=>this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0})))}show(t,e){"home"===t?(this.flow.close(),this.page=t):this.flow.active?this.flow.push(t):this.flow.open(t,e)}feedbackMessage(){return this.feedback?Vt({message:this.feedback,tone:this.failed?"error":"neutral",className:"feedback"}):G}dialog(){const t=this.flow.current;if(!t)return G;const e="rooms"===t?this.roomsPage():"settings"===t?this.settingsPage():"details"===t?this.detailsPage():"water"===t?this.waterPage():this.historyPage();return Rt(this.flow,{title:{rooms:"Rooms",settings:"Settings",details:"Details",history:"History",water:"Hot water"}[t],content:W`<div class="modal-content">
+        ${this.notices()}${e}${this.feedbackMessage()}
+      </div>`,wide:"history"===t,long:"history"===t})}stepper(t,e){const i=this.entity(t),a=this.roleId(t),o=Oe(i)?Ue(i.state):void 0;return Zt({label:ke[t][0],value:this.setpoint(o),unit:void 0===o?void 0:e,disabled:!this.canWrite(a)||!this.config||!Ne(this.config,t,this.hass),canDecrease:void 0!==Me(i,-1),canIncrease:void 0!==Me(i,1),pending:!!a&&this.pending?.id===a,onStep:e=>this.adjust(t,e),className:`adjust-${t} ${void 0===o?"missing":""}`})}setpoint(t){return void 0===t?oe:de(this.hass,t,{maximumFractionDigits:2})}notices(){const t=this.entity("alarm"),e=Oe(t)?Ue(t.state):void 0,i=this.config?Te(this.config,this.hass):void 0,a=xe(i?.attributes.error||i?.attributes.interlock),o=(this.config?.controller_entity?[]:this.config?.watch_automations??[]).filter(t=>"on"!==this.hass?.states[t]?.state);return W`${this.config?.controller_entity&&"active"!==i?.state?Vt({tone:"warning",title:i?"monitor"===i.state?"Monitor only":"Controller blocked":"Controller unavailable",message:i?"monitor"===i.state?"The integration is observing without controlling the pump. Complete the ownership review before enabling it.":a||"Check the integration diagnostics before enabling control.":"Integration controls are unavailable; legacy helpers are not used as a fallback."}):G}
+    ${Re(this.hass)?G:Vt({tone:"error",title:"Home Assistant disconnected",message:"Readings may be out of date. Controls are paused."})}
+    ${this.roleId("alarm")&&void 0===e?Vt({tone:"warning",title:"Alarm status unavailable",message:"Check the pump display. Missing telemetry is not an all-clear."}):G}
+    ${void 0!==e&&0!==e?Vt({tone:"error",title:181===e?"Periodic hot-water boost failed":`NIBE alarm ${e}`,message:181===e?"Alarm 181. A successful hygiene cycle has not been confirmed. Check the pump and the cause of the failure.":"Check the pump display and investigate the cause. This card will not reset the alarm."}):G}
+    ${"off"===this.entity("periodic_enabled")?.state?Vt({tone:"warning",title:"Periodic hot-water boost is disabled",message:"Review the hygiene schedule on the pump."}):G}
+    ${!this.config?.controller_entity&&this.roleId("autopilot")&&"on"!==this.entity("autopilot")?.state?Vt({tone:"warning",title:"Autopilot is not active",message:"Check the controller in Home Assistant settings."}):G}
+    ${o.length?Vt({tone:"warning",title:"Controller needs attention",message:`${o.map(t=>String(this.hass?.states[t]?.attributes.friendly_name??t)).join(", ")}: off or unavailable. Autopilot master alone does not prove the controllers are running.`}):G}`}work(){const t=Ie(this.entity("priority"));return e=t.tone,i=this.entity("frequency"),"idle"===e||Oe(i)&&0===Ue(i.state)?void 0:t.tone;var e,i}header(){const t=Ie(this.entity("priority")),e=this.work();return W`<header class="family-header">
       <span
         class="family-brand ${e?"on":""}"
-        style=${e?`--family-brand-fill:${Ce[e]}`:G}
+        style=${e?`--family-brand-fill:${je[e]}`:G}
         ><ha-icon aria-hidden="true" icon="mdi:heat-pump-outline"></ha-icon
       ></span>
       <div class="family-identity">
-        <div class="title-row">
+        <div class="family-title-row">
           <h1 class="family-title">${this.config?.title??"Heat pump"}</h1>
-          ${Lt({label:t.label,tone:"idle"===t.tone?"neutral":"accent",className:`state ${t.tone}`})}
+          ${Gt({label:t.label,tone:"idle"===t.tone?"neutral":"accent",className:`state ${t.tone}`})}
         </div>
         <div class="family-subtitle">
           ${this.config?.subtitle??"NIBE / room-aware comfort"}
@@ -1815,151 +1893,152 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       >
         <ha-icon aria-hidden="true" icon=${gt.settings}></ha-icon>
       </button>
-    </header>`}metric(t){const{role:e,label:i,digits:a=1,page:o,on:r}=t,n=this.entity(e),s=!!this.roleId(e),l=we(n)?$e(n.state):void 0,c=`${i}: ${this.value(e,a)}${r?", heating now":""}`;return W`<div class="family-tile-wrap" data-metric=${e}>
-      ${ae(ee(te.active,"static",r))}
-      ${function(t){const e=!1===t.available,i=W`${ce({name:t.label,shortName:t.shortLabel,icon:t.icon,value:t.value,unit:t.unit,state:t.note,status:t.tone,on:t.on,tone:t.activeTone,unavailable:e})}${!t.status||e||t.ariaLabel?G:W`<span class="family-visually-hidden">${t.status}</span>`}`,a=`family-device-face ${t.on&&!e?"on":""} ${t.className||""}`.replace(/\s+/g," ").trim();return t.onClick?W`<button
+    </header>`}metric(t){const{role:e,label:i,page:a}=t,o=!!this.roleId(e),r=this.reading(e,t.digits),n=o&&!!r.missing,s=t.on&&!n,l=`${i}: ${Le(r)}${t.on?", heating now":""}`;return W`<div class="family-tile-wrap" data-metric=${e}>
+      ${ae(ee(te.active,"static",s))}
+      ${function(t){const e=!1===t.available,i=W`${me({name:t.label,shortName:t.shortLabel,icon:t.icon,disc:t.disc,value:t.value??"",unit:t.unit,state:t.note,status:t.tone,on:t.on,tone:t.activeTone,unavailable:e})}${!t.status||e||t.ariaLabel?G:W`<span class="family-visually-hidden">${t.status}</span>`}`,a=`family-device-face ${t.on&&!e?"on":""} ${t.className||""}`.replace(/\s+/g," ").trim();return t.onClick?W`<button
         type="button"
         class=${a}
-        title=${Mt(t.status)}
-        aria-label=${Mt(t.ariaLabel)}
-        aria-haspopup=${Mt(t.hasPopup)}
+        title=${It(t.status)}
+        aria-label=${It(t.ariaLabel)}
+        aria-haspopup=${It(t.hasPopup)}
         @click=${t.onClick}
-      >${i}</button>`:W`<div class=${a} title=${Mt(t.status)}>${i}</div>`}({label:i,icon:t.icon,value:s?void 0===l?String(n?.state):Ee(this.hass,l,a):"",unit:s?String(n?.attributes.unit_of_measurement??""):void 0,available:!s||we(n),note:s?void 0:re,on:r,activeTone:"active",ariaLabel:o&&`${c}. Open details`,hasPopup:o&&"dialog",onClick:o&&(t=>this.show(o,t.currentTarget))})}
-    </div>`}home(){const t=this.work(),e="heat"===t,i=this.entity("indoor"),a=we(i)?$e(i.state):void 0;return W`<div class="family-tile-wrap">
-        ${ae(ee(te.heat,"static",e))}
-        <section class="family-surface comfort ${e?"on":""}">
+      >${i}</button>`:W`<div class=${a} title=${It(t.status)}>${i}</div>`}({label:i,shortLabel:t.shortLabel,icon:t.icon,value:o?r.value:void 0,unit:r.unit,available:!n,note:o?void 0:re,on:s,activeTone:"active",ariaLabel:a&&`${l}. Open details`,hasPopup:a&&"dialog",onClick:a&&(t=>this.show(a,t.currentTarget))})}
+    </div>`}home(){const t=this.work(),e=this.entity("indoor"),i=Oe(e)?Ue(e.state):void 0,a=void 0===i,o="heat"===t&&!a,r=a?"unavailable":o?"on":"";return W`<div class="family-tile-wrap">
+        ${ae(ee(te.heat,"static",o))}
+        <section class="family-surface comfort ${o?"on":""}">
           <div class="comfort-top">
-            ${ce({name:"Inside",icon:"mdi:home-thermometer-outline",value:void 0===a?void 0:le(this.hass,a,{digits:1}),unit:String(i?.attributes.unit_of_measurement??""),unavailable:void 0===a,on:e,tone:"heat",className:"indoor"})}${this.config?.read_only?Lt({label:"Read only"}):G}
+            ${me({name:"Inside",disc:W`<span
+                class="family-device-disc large ${r}"
+                data-device-tone="heat"
+                ><ha-icon
+                  aria-hidden="true"
+                  icon=${a?"mdi:alert-circle-outline":"mdi:home-thermometer-outline"}
+                ></ha-icon
+              ></span>`,value:a?"":de(this.hass,i,{digits:1}),unit:String(e?.attributes.unit_of_measurement??""),state:a?oe:void 0,className:"indoor"})}${this.config?.read_only?Gt({label:"Read only"}):G}
           </div>
-          ${this.roleId("target")?Yt({label:"Comfort target",secondary:"Autopilot reference",control:this.stepper("target")}):G}
+          ${this.roleId("target")?Kt({label:"Comfort target",secondary:"Autopilot reference",control:this.stepper("target")}):G}
         </section>
       </div>
       <div class="family-tile-grid">
         ${this.metric({role:"hot_water",label:"Hot water",icon:"mdi:water-thermometer",page:"water",on:"water"===t})}
         ${this.roleId("outdoor")?this.metric({role:"outdoor",label:"Outside",icon:"mdi:thermometer"}):G}
-        ${this.metric({role:"circuit_power",label:"Electrical input",icon:"mdi:flash-outline",digits:2,page:"details"})}
-      </div>`}roomCard(t){const e=this.hass?.states[t.entity],i=we(e),a=i&&"heating"===e.attributes.hvac_action,o=i?$e(e.attributes.current_temperature):void 0,r=i?$e(e.attributes.temperature):void 0,n=t.name??String(e?.attributes.friendly_name??t.entity),s=i?a?"Heat requested":"off"===e.state?"Off":"idle"===e.attributes.hvac_action?"Satisfied":String(e.attributes.hvac_action??"State unknown"):void 0;return W`<div class="family-tile-wrap" data-room=${t.entity}>
+        ${this.metric({role:"circuit_power",label:"Electrical input",shortLabel:"Power",icon:"mdi:flash-outline",digits:2,page:"details"})}
+      </div>`}roomCard(t){const e=this.hass?.states[t.entity],i=Oe(e),a=i&&"heating"===e.attributes.hvac_action,o=i?Ue(e.attributes.current_temperature):void 0,r=i?Ue(e.attributes.temperature):void 0,n=t.name??String(e?.attributes.friendly_name??t.entity),s=i?a?"Heat requested":"off"===e.state?"Off":"idle"===e.attributes.hvac_action?"Satisfied":xe(e.attributes.hvac_action)||"State unknown":void 0;return W`<div class="family-tile-wrap" data-room=${t.entity}>
       ${ae(ee(te.heat,"static",a))}
-      ${Yt({className:"family-surface room "+(a?"on":""),label:n,icon:i?String(e.attributes.icon??"mdi:thermostat"):"mdi:alert-circle-outline",tone:i?"neutral":"error",secondary:W`<span
-            class="room-temp ${void 0===o?"missing":""}"
-            >${void 0===o?oe:W`${le(this.hass,o,{digits:1})}<span class="room-unit">°</span>`}</span
-          >${s?W`<span class="room-state">${s}</span>`:G}`,control:Xt({label:`${n} target`,value:this.setpoint(r),disabled:!this.canWrite(t.entity)||"off"===e?.state,canDecrease:void 0!==Ae(e,-1,!0),canIncrease:void 0!==Ae(e,1,!0),pending:this.pending?.id===t.entity,className:void 0===r?"missing":"",onStep:e=>this.adjustRoom(t,e)})})}
-    </div>`}roomsPage(){return W`<p class="hint">
+      <div class="family-surface family-group ${a?"on":""}">
+        ${Kt({label:n,icon:i?String(e.attributes.icon??"mdi:thermostat"):"mdi:alert-circle-outline",tone:i?"neutral":"error",on:a,activeTone:"heat",secondary:void 0===o?W`${oe}${s?W`<br />${s}`:G}`:W`<span class="room-temp"
+                    >${de(this.hass,o,{digits:1})}<span class="room-unit">°</span></span
+                  ><span class="room-state">${s}</span>`,control:Zt({label:`${n} target`,value:this.setpoint(r),disabled:!this.canWrite(t.entity)||"off"===e?.state,canDecrease:void 0!==Me(e,-1,!0),canIncrease:void 0!==Me(e,1,!0),pending:this.pending?.id===t.entity,className:void 0===r?"missing":"",onStep:e=>this.adjustRoom(t,e)})})}
+      </div>
+    </div>`}roomsPage(){return this.rooms.length?W`${this.rooms.map(t=>this.roomCard(t))}
+      <p class="family-hint">
         Each room keeps its own target. A heat request indicates relay demand,
         not confirmed valve position or water flow.
-      </p>
-      <div class="rooms">${this.rooms.map(t=>this.roomCard(t))}</div>
-      ${this.rooms.length?G:W`<p class="hint">
-            Choose your room thermostats in the card editor to show them here.
-            An explicitly selected controller supplies its configured rooms;
-            nothing is controlled without a user action.
-          </p>`}`}row(t){if(!this.roleId(t))return G;const e=this.roleId(t),i=/^(sensor|binary_sensor)\./.test(e)&&!!this.entity(t),a=W`<span>${he[t][0]}</span
-      ><b>${this.value(t)}</b>`;return i?W`<button
-          class="data-row"
-          @click=${()=>this.moreInfo(e)}
-          aria-label=${`${he[t][0]}: ${this.value(t)}. Open history`}
-        >
-          ${a}
-        </button>`:W`<div class="data-row">${a}</div>`}rows(t,e){return e.some(t=>this.roleId(t))?W`<h3>${t}</h3>
-      <div class="rows">${e.map(t=>this.row(t))}</div>`:G}group(t,e){const i=this.rows(t,e);return i===G?G:W`<section class="family-surface group">${i}</section>`}section(t,e,i){const a=this.expanded.includes(t);return W`<div class="family-surface group collapsible">
-      ${Gt({label:t,icon:e,expanded:a,onToggle:()=>{this.expanded=a?this.expanded.filter(e=>e!==t):[...this.expanded,t]},content:a?i():G})}
-    </div>`}waterPage(){return W`${this.group("Cylinder",["hot_water","tank_top"])}
-      ${Jt({label:"View history",icon:gt.history,onClick:()=>this.show("history")})}
+      </p>`:Vt({message:"Choose your room thermostats in the card editor to show them here. An explicitly selected controller supplies its configured rooms; nothing is controlled without a user action."})}fact(t){const e=this.roleId(t);if(!e)return G;const i=ke[t][0],a=this.reading(t),o=/^(sensor|binary_sensor)\./.test(e)&&!!this.entity(t);return Wt({label:i,...a,onClick:o?()=>this.moreInfo(e):void 0,ariaLabel:`${i}: ${Le(a)}. Open history`})}facts(t,e){return e.some(t=>this.roleId(t))?W`<h3>${t}</h3>
+      <div class="family-facts">${e.map(t=>this.fact(t))}</div>`:G}group(t,e){const i=this.facts(t,e);return i===G?G:W`<section class="family-surface family-group">${i}</section>`}section(t,e,i){const a=this.expanded.includes(t);return o={label:t,icon:e,expanded:a,onToggle:()=>{this.expanded=a?this.expanded.filter(e=>e!==t):[...this.expanded,t]},content:a?W`<div class="family-group">${i()}</div>`:G},W`<section
+    class=${`family-disclosure ${!1===o.surface?"":"family-surface"} ${o.className||""}`.replace(/\s+/g," ").trim()}
+  >
+    <button
+      class="family-row family-disclosure-toggle"
+      type="button"
+      aria-expanded=${String(o.expanded)}
+      @click=${o.onToggle}
+    >
+      ${jt(o)}${Bt(o.label,o.secondary)}${o.summary?W`<span class="family-row-trailing">${o.summary}</span>`:G}<ha-icon
+        class="family-row-next"
+        .icon=${o.expanded?"mdi:chevron-up":"mdi:chevron-down"}
+        aria-hidden="true"
+      ></ha-icon></button
+    >${o.expanded?W`<div class="family-disclosure-content">${o.content}</div>`:G}
+  </section>`;var o}waterPage(){return W`${this.group("Cylinder",["hot_water","tank_top"])}
+      ${t={label:"View history",icon:gt.history,onClick:()=>this.show("history")},W`<button
+    type="button"
+    class="family-row family-navigation-row ${!1===t.surface?"":"family-surface"} ${t.className||""}"
+    data-nav=${It(t.id)}
+    aria-label=${It(t.ariaLabel)}
+    aria-haspopup=${It(void 0)}
+    ?disabled=${!!t.disabled}
+    @click=${t.onClick}
+  >
+    ${jt(t)}${Bt(t.label,t.secondary)}${t.trailing?W`<span class="family-row-trailing">${t.trailing}</span>`:G}<ha-icon class="family-row-next" .icon=${gt.next} aria-hidden="true"></ha-icon>
+  </button>`}
       ${this.group("Periodic boost",["periodic_enabled","periodic_interval","periodic_stop"])}
-      <p class="hint">
+      <p class="family-hint">
         These are readings and settings, not proof of a completed hygiene cycle.
         A hot tank top or no active alarm does not confirm success. Verify
         completion on the pump.
       </p>
       ${this.group("Available assistance",["heater_permission","heater_power","allowance"])}
-      <p class="hint">
+      <p class="family-hint">
         Heater permission is a limit, not a request to consume that power. NIBE
         controls the hot-water cycle. This card does not change its schedule,
         temperatures or high-power mode.
-      </p>`}detailsPage(){const t=this.config?.watch_automations??[];return W`<div class="section-title">
-        <h2>Behind the scenes</h2>
-        ${Lt({label:"Read only"})}
-      </div>
-      ${this.group("Electrical input",["circuit_power","compressor_power","heater_power","heater_permission","allowance","mains_fresh"])}
-      <p class="hint">
-        Whole-circuit input includes auxiliaries. Compressor input is only part
-        of that total. Produced heat and COP are not inferred from electrical
-        input; this setup has no verified thermal measurement.
+      </p>`;var t}detailsPage(){const t=this.config?.watch_automations??[];return W`${this.group("Electrical input",["circuit_power","compressor_power","heater_power","heater_permission","allowance","mains_fresh"])}
+      <p class="family-hint">
+        This page is read only. Whole-circuit input includes auxiliaries.
+        Compressor input is only part of that total. Produced heat and COP are
+        not inferred from electrical input; this setup has no verified thermal
+        measurement.
       </p>
       ${this.group("Heat pump",["mode","frequency","frequency_limit","ready_zones"])}
-      ${this.section("Heating circuit & source","mdi:heating-coil",()=>W`${this.rows("Heating",["supply","return","supply_target","supply_ceiling","offset","degree_minutes","pump_speed"])}${this.rows("Ground source",["brine_in","brine_out","brine_speed"])}
-            <p class="hint">
+      ${this.section("Heating circuit & source","mdi:heating-coil",()=>W`${this.facts("Heating",["supply","return","supply_target","supply_ceiling","offset","degree_minutes","pump_speed"])}${this.facts("Ground source",["brine_in","brine_out","brine_speed"])}
+            <p class="family-hint">
               The supply setting is a target ceiling, not a physical temperature
               cutoff. A frequency cap is permission, not actual speed.
             </p>`)}
-      ${this.section("Protection & controller status","mdi:shield-outline",()=>W`${this.rows("Protection",["alarm","hot_gas","condenser","warm_guard","global_hold","condenser_hold"])}
-            <p class="hint">
+      ${this.section("Protection & controller status","mdi:shield-outline",()=>W`${this.facts("Protection",["alarm","hot_gas","condenser","warm_guard","global_hold","condenser_hold"])}
+            <p class="family-hint">
               Hold timestamps are shown as reported by Home Assistant. Condenser
               space-heating holds and global fault holds have different scope;
               neither is hardware protection.
             </p>
             ${t.length?W`<h3>Controller automations</h3>
-                  <div class="rows">
-                    ${t.map(t=>W`<div class="data-row">
-                          <span
-                            >${String(this.hass?.states[t]?.attributes.friendly_name??t)}</span
-                          ><b
-                            >${this.hass?.states[t]?.state??oe}</b
-                          >
-                        </div>`)}
+                  <div class="family-facts">
+                    ${t.map(t=>Wt({label:String(this.hass?.states[t]?.attributes.friendly_name??t),...qe(this.hass,t)}))}
                   </div>`:G}`)}`}settingsPage(){const t=!!this.roleId("heater_cap")||!!this.roleId("bias");return W`${t?W`<section
-            class="family-surface group settings"
+            class="family-surface family-group"
             aria-label="Comfort settings"
           >
-            ${this.roleId("heater_cap")?Yt({label:"Heater allowance",icon:"mdi:radiator",secondary:`User cap, in ${String(this.entity("heater_cap")?.attributes.unit_of_measurement??"kW")}. Electrical limits still apply.`,control:this.stepper("heater_cap")}):G}
-            ${this.roleId("bias")?Yt({label:"Heating trim",icon:"mdi:tune-variant",secondary:"Manual bias for the room-aware controller.",control:this.stepper("bias")}):G}
-          </section>`:Wt({message:"Comfort controls are not configured for this card."})}
-      <p class="hint">
+            ${this.roleId("heater_cap")?Kt({label:"Heater allowance",icon:"mdi:radiator",secondary:"User cap",control:this.stepper("heater_cap",String(this.entity("heater_cap")?.attributes.unit_of_measurement??"kW"))}):G}
+            ${this.roleId("bias")?Kt({label:"Heating trim",icon:"mdi:tune-variant",secondary:"Manual bias",control:this.stepper("bias")}):G}
+          </section>`:Vt({message:"Comfort controls are not configured for this card."})}
+      ${t?W`<p class="family-hint">
+            Electrical limits still apply to the heater allowance. The trim is a
+            manual bias for the room-aware controller.
+          </p>`:G}
+      <p class="family-hint">
         The house target is an autopilot reference, not a command to set every
         room to the same temperature. Room targets are separate.
       </p>
-      <p class="hint">
+      <p class="family-hint">
         Compressor caps, curve offset and heater permission stay under
         controller ownership. Operating mode and periodic boost remain on the
         pump. Advanced controller tuning is available under Settings > Devices &
         services > NIBE Autopilot > Configure.
       </p>
-      <p class="hint">
+      <p class="family-hint">
         Unavailable controls require an available comfort entity with numeric
         minimum, maximum and step. In read-only mode all card commands are
         disabled.
-      </p>`}historyGroups(){return[["Temperatures",["indoor","hot_water","tank_top"]],["Electrical input",["circuit_power","compressor_power","heater_power"]],["Compressor",["frequency"]]].flatMap(([t,e])=>{const i=e.map(t=>({entity:this.roleId(t),name:he[t][0]})).filter(t=>t.entity&&this.hass?.states[t.entity]);return i.length?[[t,i]]:[]})}async loadHistory(){if(!this.config||!this.hass||!this.isConnected)return;this.historyLoading=!0;const t=this.generation;try{if(!window.loadCardHelpers)throw new Error("Home Assistant history cards are not available in this preview. Open this card in a dashboard to view recorded history.");const e=await window.loadCardHelpers();if(t!==this.generation||!this.isConnected)return;this.histories=this.historyGroups().map(([t,i])=>{const a=e.createCardElement({type:"history-graph",title:t,hours_to_show:this.config.history_hours??24,entities:i});return a.hass=this.hass,a}),this.histories.length||(this.historyEmpty=!0)}catch(e){t===this.generation&&(this.historyError=e instanceof Error?e.message:"History could not be loaded.")}finally{t===this.generation&&(this.historyLoading=!1,this.requestUpdate())}}historyPage(){return W`<div class="section-title">
-        <h2>Recent history</h2>
-        ${Lt({label:`${this.config?.history_hours??24} hours`})}
-      </div>
-      <p class="hint">
-        Recorded by Home Assistant. Gaps mean missing data, not zero. Tap a
-        sensor in Details for its full history.
-      </p>
-      <div class="history">${this.histories}</div>
-      ${this.historyError?Ft({state:"error",message:this.historyError,onRetry:()=>{this.historyError=""}}):this.historyEmpty?Ft({state:"empty",message:"No configured history entities are available."}):this.histories.length?G:Ft({state:"loading",message:"Loading history…"})}`}render(){if(!this.config)return G;const t=[["rooms","Rooms","mdi:floor-plan"],["history","History",gt.history],["details","Details",gt.details]];return W`<ha-card
-        ><div class="outer">
-          <div class="root">
-            ${this.header()} ${this.notices()}
-            <main class="panel" aria-label=${`${this.page} panel`}>
-              ${this.home()}
-            </main>
-            ${this.flow.active?G:this.feedbackMessage()}
-            ${e={label:"Heat pump sections",items:t.map(([t,e,i])=>({id:t,label:e,icon:i,onClick:e=>this.show(t,e.currentTarget)}))},W`<nav class="family-navigation family-tile-grid" aria-label=${e.label}>
-    ${e.items.map(t=>W`<button
-      type="button"
-      class="family-device-face"
-      data-nav=${Mt(t.id)}
-      aria-haspopup=${Mt(!1===t.hasPopup?void 0:"dialog")}
-      aria-busy=${Mt(t.pending?"true":void 0)}
-      ?disabled=${!!t.disabled||!!t.pending}
-      @click=${t.onClick}
-    >${ce({name:t.label,icon:t.icon,state:t.secondary,pending:t.pending})}</button>`)}
+      </p>`}historyGroups(){return[["Temperatures",["indoor","hot_water","tank_top"]],["Electrical input",["circuit_power","compressor_power","heater_power"]],["Compressor",["frequency"]]].flatMap(([t,e])=>{const i=e.map(t=>({entity:this.roleId(t),name:ke[t][0]})).filter(t=>t.entity&&this.hass?.states[t.entity]);return i.length?[[t,i]]:[]})}async loadHistory(){if(!this.config||!this.hass||!this.isConnected)return;this.historyLoading=!0;const t=this.generation;try{if(!window.loadCardHelpers)throw new Error("Home Assistant history cards are not available in this preview. Open this card in a dashboard to view recorded history.");const e=await window.loadCardHelpers();if(t!==this.generation||!this.isConnected)return;this.histories=this.historyGroups().map(([t,i])=>{const a=e.createCardElement({type:"history-graph",title:t,hours_to_show:this.config.history_hours??24,entities:i});return a.hass=this.hass,a}),this.histories.length||(this.historyEmpty=!0)}catch(e){t===this.generation&&(this.historyError=e instanceof Error?e.message:"History could not be loaded.")}finally{t===this.generation&&(this.historyLoading=!1,this.requestUpdate())}}historyPage(){const t=this.config?.history_hours??24;return W`${this.histories}
+      ${this.historyError?Xt({state:"error",message:this.historyError,onRetry:()=>{this.historyError=""}}):this.historyEmpty?Xt({state:"empty",message:"No configured history entities are available."}):this.histories.length?G:Xt({state:"loading",message:"Loading history…"})}
+      <p class="family-hint">
+        The last ${1===t?"hour":`${t} hours`}, recorded by Home
+        Assistant. Gaps mean missing data, not zero. Tap a sensor in Details for
+        its full history.
+      </p>`}render(){if(!this.config)return G;const t=[["rooms","Rooms","mdi:floor-plan"],["history","History",gt.history],["details","Details",gt.details]];return W`<ha-card
+        ><div class="root">
+          ${this.header()} ${this.notices()}
+          <main class="panel" aria-label=${`${this.page} panel`}>
+            ${this.home()}
+          </main>
+          ${this.flow.active?G:this.feedbackMessage()}
+          ${e={label:"Heat pump sections",items:t.map(([t,e,i])=>({id:t,label:e,icon:i,onClick:e=>this.show(t,e.currentTarget)}))},W`<nav class="family-navigation family-tile-grid" aria-label=${e.label}>
+    ${e.items.map(ue)}
   </nav>`}
-          </div>
         </div></ha-card
       >
-      ${this.dialog()}`;var e}};Se.styles=[ft,de],t([mt({attribute:!1})],Se.prototype,"hass",void 0),t([ut()],Se.prototype,"config",void 0),t([ut()],Se.prototype,"page",void 0),t([ut()],Se.prototype,"expanded",void 0),t([ut()],Se.prototype,"feedback",void 0),t([ut()],Se.prototype,"failed",void 0),t([ut()],Se.prototype,"pending",void 0),t([ut()],Se.prototype,"histories",void 0),t([ut()],Se.prototype,"historyError",void 0),t([ut()],Se.prototype,"historyEmpty",void 0),Se=t([dt("nibe-dashboard")],Se),window.customCards=window.customCards??[],window.customCards.some(t=>"nibe-dashboard"===t.type)||window.customCards.push({type:"nibe-dashboard",name:"NIBE Dashboard",description:"Heat-pump comfort, hot water and clear diagnostics. Space Hub design, automation-owned controls.",preview:!0});let ze=class extends lt{setConfig(t){this.config={...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}updated(){const t=this.renderRoot.querySelector("select[data-controller]");t&&(t.value=this.config?.controller_entity??"");const e=this.renderRoot.querySelector('select[aria-label="Control access"]');e&&(e.value=String(!!this.config?.read_only));for(const t of this.renderRoot.querySelectorAll("select[data-role]"))t.value=ve(this.config,t.dataset.role,this.hass)??"";for(const t of this.renderRoot.querySelectorAll("select[data-room-index]"))t.value=xe(this.config,this.hass)[Number(t.dataset.roomIndex)].entity}change(t){this.config&&(this.config={...this.config,...t},this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:!0,composed:!0})))}options(t,e,i){const a=!!this.config?.controller_entity&&!!i&&pe.has(i),o=a?ve({...this.config,entities:{}},i,this.hass):void 0,r=Object.keys(this.hass?.states??{}).filter(e=>e.startsWith(`${t}.`)&&(!a||e===o));return e&&!r.includes(e)&&r.push(e),r.sort().map(t=>{const i=this.hass?.states[t],a=i?.attributes.friendly_name?`${i.attributes.friendly_name} (${t})`:`${t}${i?"":" (unavailable)"}`;return W`<option value=${t} ?selected=${e===t}>${a}</option>`})}field(t){if(!this.config)return G;const e=ve(this.config,t,this.hass);return W`<label>${he[t][0]}<select data-role=${t} aria-label=${he[t][0]} @change=${e=>this.change({entities:{...this.config.entities,[t]:e.target.value||null}})}><option value="" ?selected=${!e}>Not configured</option>${ge(t,!!this.config.controller_entity).map(i=>this.options(i,e,t))}</select></label>`}render(){if(!this.config)return G;const t=xe(this.config,this.hass),e=this.config.watch_automations??[],i=[...new Set([...Object.keys(this.hass?.states??{}).filter(t=>t.startsWith("automation.")),...e])].sort();return W`<p>One card for daily comfort and on-demand diagnostics. Default entity IDs match the NibeGW F-series integration and the optional NIBE autopilot helpers. Map renamed entities below; no setup action changes the heat pump.</p>
+      ${this.dialog()}`;var e}};Be.styles=[ft,_e],t([mt({attribute:!1})],Be.prototype,"hass",void 0),t([ut()],Be.prototype,"config",void 0),t([ut()],Be.prototype,"page",void 0),t([ut()],Be.prototype,"expanded",void 0),t([ut()],Be.prototype,"feedback",void 0),t([ut()],Be.prototype,"failed",void 0),t([ut()],Be.prototype,"pending",void 0),t([ut()],Be.prototype,"histories",void 0),t([ut()],Be.prototype,"historyError",void 0),t([ut()],Be.prototype,"historyEmpty",void 0),Be=t([dt("nibe-dashboard")],Be),window.customCards=window.customCards??[],window.customCards.some(t=>"nibe-dashboard"===t.type)||window.customCards.push({type:"nibe-dashboard",name:"NIBE Dashboard",description:"Heat-pump comfort, hot water and clear diagnostics. Space Hub design, automation-owned controls.",preview:!0});let We=class extends lt{setConfig(t){this.config={...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}updated(){const t=this.renderRoot.querySelector("select[data-controller]");t&&(t.value=this.config?.controller_entity??"");const e=this.renderRoot.querySelector('select[aria-label="Control access"]');e&&(e.value=String(!!this.config?.read_only));for(const t of this.renderRoot.querySelectorAll("select[data-role]"))t.value=Pe(this.config,t.dataset.role,this.hass)??"";for(const t of this.renderRoot.querySelectorAll("select[data-room-index]"))t.value=He(this.config,this.hass)[Number(t.dataset.roomIndex)].entity}change(t){this.config&&(this.config={...this.config,...t},this.dispatchEvent(new CustomEvent("config-changed",{detail:{config:this.config},bubbles:!0,composed:!0})))}options(t,e,i){const a=!!this.config?.controller_entity&&!!i&&Ae.has(i),o=a?Pe({...this.config,entities:{}},i,this.hass):void 0,r=Object.keys(this.hass?.states??{}).filter(e=>e.startsWith(`${t}.`)&&(!a||e===o));return e&&!r.includes(e)&&r.push(e),r.sort().map(t=>{const i=this.hass?.states[t],a=i?.attributes.friendly_name?`${i.attributes.friendly_name} (${t})`:`${t}${i?"":" (unavailable)"}`;return W`<option value=${t} ?selected=${e===t}>${a}</option>`})}field(t){if(!this.config)return G;const e=Pe(this.config,t,this.hass);return W`<label>${ke[t][0]}<select data-role=${t} aria-label=${ke[t][0]} @change=${e=>this.change({entities:{...this.config.entities,[t]:e.target.value||null}})}><option value="" ?selected=${!e}>Not configured</option>${ze(t,!!this.config.controller_entity).map(i=>this.options(i,e,t))}</select></label>`}render(){if(!this.config)return G;const t=He(this.config,this.hass),e=this.config.watch_automations??[],i=[...new Set([...Object.keys(this.hass?.states??{}).filter(t=>t.startsWith("automation.")),...e])].sort();return W`<p>One card for daily comfort and on-demand diagnostics. Default entity IDs match the NibeGW F-series integration and the optional NIBE autopilot helpers. Map renamed entities below; no setup action changes the heat pump.</p>
       <label>NIBE Autopilot integration<select data-controller aria-label="NIBE Autopilot integration" @change=${t=>this.change({controller_entity:t.target.value||void 0,entities:{},rooms:void 0,watch_automations:[]})}><option value="">Legacy YAML helpers</option>${[...new Set([...Object.keys(this.hass?.states??{}).filter(t=>t.startsWith("sensor.")&&!0===this.hass?.states[t]?.attributes.nibe_autopilot),...this.config.controller_entity?[this.config.controller_entity]:[]])].map(t=>W`<option value=${t}>${String(this.hass?.states[t]?.attributes.friendly_name??t)}</option>`)}</select></label><p>Selecting a controller resets this card's mappings and uses its configured comfort entities and rooms. It does not enable the controller or change the pump.</p>
       <div class="row"><label>Title<input .value=${this.config.title??""} placeholder="Heat pump" @change=${t=>this.change({title:t.target.value||void 0})}></label><label>Subtitle<input .value=${this.config.subtitle??""} placeholder="NIBE / room-aware comfort" @change=${t=>this.change({subtitle:t.target.value||void 0})}></label></div>
       <label>Control access<select aria-label="Control access" @change=${t=>this.change({read_only:"true"===t.target.value})}><option value="false" ?selected=${!this.config.read_only}>Allow comfort and room-target controls</option><option value="true" ?selected=${!!this.config.read_only}>Read only</option></select></label>
@@ -1968,7 +2047,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
         ${t.map((e,i)=>W`<div class="room"><header><strong>Room ${i+1}</strong><button aria-label=${`Remove room ${i+1}`} @click=${()=>this.change({rooms:t.filter((t,e)=>e!==i)})}>Remove</button></header><label>Thermostat<select data-room-index=${i} aria-label=${`Room ${i+1} thermostat`} @change=${e=>{const a=e.target.value;t.some((t,e)=>e!==i&&t.entity===a)?this.requestUpdate():this.change({rooms:t.map((t,e)=>e===i?{...t,entity:a}:t)})}}>${this.options("climate",e.entity)}</select></label><label>Display name<input aria-label=${`Room ${i+1} name`} .value=${e.name??""} placeholder="Use entity name" @change=${e=>this.change({rooms:t.map((t,a)=>a===i?{...t,name:e.target.value||void 0}:t)})}></label></div>`)}
         <label>Add a room<select aria-label="Add a room" .value=${""} @change=${e=>{const i=e.target;i.value&&!t.some(t=>t.entity===i.value)&&this.change({rooms:[...t,{entity:i.value}]}),i.value=""}}><option value="">Choose thermostat</option>${Object.keys(this.hass?.states??{}).filter(e=>e.startsWith("climate.")&&!t.some(t=>t.entity===e)).sort().map(t=>W`<option value=${t}>${String(this.hass.states[t].attributes.friendly_name??t)}</option>`)}</select></label>
       </details>
-      <details><summary>Hot water &amp; pump diagnostics</summary>${Object.keys(he).filter(t=>!["indoor","outdoor","target","autopilot","heater_cap","bias","circuit_power","hot_water","priority","alarm"].includes(t)).map(t=>this.field(t))}</details>
-      <details><summary>Controller health &amp; history</summary><p>Watch the controller automations to warn if any are off or unavailable. This does not enable, disable or create automations.</p>${i.map(t=>W`<label class="watch"><input type="checkbox" aria-label=${`Watch ${t}`} .checked=${e.includes(t)} @change=${i=>this.change({watch_automations:i.target.checked?[...e,t]:e.filter(e=>e!==t)})}>${String(this.hass?.states[t]?.attributes.friendly_name??t)}</label>`)}<label>History hours (1-168)<input type="number" min="1" max="168" step="1" .value=${String(this.config.history_hours??24)} @change=${t=>{const e=Number(t.target.value);Number.isInteger(e)&&e>=1&&e<=168&&this.change({history_hours:e})}}></label></details>`}};ze.styles=s`
+      <details><summary>Hot water &amp; pump diagnostics</summary>${Object.keys(ke).filter(t=>!["indoor","outdoor","target","autopilot","heater_cap","bias","circuit_power","hot_water","priority","alarm"].includes(t)).map(t=>this.field(t))}</details>
+      <details><summary>Controller health &amp; history</summary><p>Watch the controller automations to warn if any are off or unavailable. This does not enable, disable or create automations.</p>${i.map(t=>W`<label class="watch"><input type="checkbox" aria-label=${`Watch ${t}`} .checked=${e.includes(t)} @change=${i=>this.change({watch_automations:i.target.checked?[...e,t]:e.filter(e=>e!==t)})}>${String(this.hass?.states[t]?.attributes.friendly_name??t)}</label>`)}<label>History hours (1-168)<input type="number" min="1" max="168" step="1" .value=${String(this.config.history_hours??24)} @change=${t=>{const e=Number(t.target.value);Number.isInteger(e)&&e>=1&&e<=168&&this.change({history_hours:e})}}></label></details>`}};We.styles=s`
     :host{display:block;color:var(--primary-text-color);font-family:inherit}*{box-sizing:border-box}label{display:grid;gap:6px;font-size:13px;margin:12px 0}input,select,button{font:inherit;color:inherit;min-height:44px;border:1px solid var(--divider-color,#888);border-radius:10px;padding:10px;background:var(--card-background-color,#fff);max-width:100%;width:100%}input,select{font-size:16px}input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--primary-color);outline-offset:2px}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.room{border:1px solid var(--divider-color,#aaa);border-radius:12px;padding:12px;margin:12px 0}.room header{display:flex;justify-content:space-between;align-items:center;gap:8px}.room header button{font-size:12px;width:auto}h3{font-size:15px;margin:20px 0 8px}p{color:var(--secondary-text-color);font-size:12px;line-height:1.6}summary{cursor:pointer;min-height:44px;padding:14px 0;font-weight:600;font-size:14px}.watch{display:flex;align-items:center;gap:10px}.watch input{min-height:24px;width:24px}@media(max-width:420px){.row{grid-template-columns:1fr}}
-  `,t([mt({attribute:!1})],ze.prototype,"hass",void 0),t([ut()],ze.prototype,"config",void 0),ze=t([dt("nibe-dashboard-editor")],ze);var Pe=Object.freeze({__proto__:null,get NibeDashboardEditor(){return ze}});export{Se as NibeDashboard};
+  `,t([mt({attribute:!1})],We.prototype,"hass",void 0),t([ut()],We.prototype,"config",void 0),We=t([dt("nibe-dashboard-editor")],We);var Fe=Object.freeze({__proto__:null,get NibeDashboardEditor(){return We}});export{Be as NibeDashboard};

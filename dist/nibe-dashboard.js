@@ -548,7 +548,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
           >
             ${yt("back")}
           </button>`:G}
-      <h2 tabindex="-1" data-family-heading>${e.title}</h2>
+      <h2 tabindex="-1" data-family-heading>${t.confirmation?"Unsaved changes":e.title}</h2>
       ${i=`Close ${e.title}`,a=t.close,W`<button
     type="button"
     class="family-icon-button"
@@ -562,28 +562,18 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     <div class="family-dialog-body ${e.bodyClass||""}">
       ${t.notice?W`<p class="family-notice" role="status">${t.notice}</p>`:G}
       ${t.confirmation?W`<section aria-label="Unsaved changes">
-            <p>${t.confirmation}</p>
-            <div class="family-actions">
-              <button
-                class="family-action"
-                type="button"
-                data-family-keep
-                @click=${t.keepEditing}
-              >
-                Keep editing
-              </button>
-              <button
-                class="family-action destructive"
-                type="button"
-                @click=${t.discardAndContinue}
-              >
-                Discard changes
-              </button>
-            </div>
+            <p class="family-message">${t.confirmation}</p>
           </section>`:G}
       <div ?hidden=${!!t.confirmation}>${e.content}</div>
     </div>
-    ${null==e.footer||e.footer===G||!1===e.footer||t.confirmation?G:W`<footer class="family-dialog-footer ${"equal"===e.footerLayout?"equal":""}">${e.footer}</footer>`}
+    ${t.confirmation?W`<footer class="family-dialog-footer equal">
+          <button class="family-action" type="button" data-family-keep @click=${t.keepEditing}>
+            Keep editing
+          </button>
+          <button class="family-action destructive" type="button" @click=${t.discardAndContinue}>
+            Discard changes
+          </button>
+        </footer>`:null!=e.footer&&e.footer!==G&&!1!==e.footer?W`<footer class="family-dialog-footer ${"equal"===e.footerLayout?"equal":""}">${e.footer}</footer>`:G}
   </dialog>`:G;var i,a}
 /**
  * @license
@@ -639,7 +629,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   ><strong>${t}</strong>${e?W`<small>${e}</small>`:G}</span
 >`;function Wt(t){const e=W`<span class="family-fact-label">${t.label}</span
     ><strong class=${t.missing?"family-fact-value family-unavailable":"family-fact-value"}
-      >${t.value}${t.unit&&!t.missing?W`<small>${t.unit}</small>`:G}</strong
+      >${t.value}${t.unit&&!t.missing?W`<small>&nbsp;${t.unit}</small>`:G}</strong
     >`,i=`family-fact ${t.className||""}`.trim();return t.onClick?W`<button
         type="button"
         class=${i}
@@ -832,6 +822,8 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     color: var(--family-tone, var(--secondary-text-color));
   }
   .family-notice-content {
+    /* An entity id has no spaces to wrap at. */
+    overflow-wrap: anywhere;
     display: grid;
     gap: 2px;
     flex: 1 1 180px;
@@ -925,7 +917,6 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     font-weight: 400;
   }
   .family-fact-value small {
-    margin-inline-start: 3px;
     color: var(--secondary-text-color);
     font-size: 12px;
     font-weight: 400;
@@ -933,6 +924,10 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   .family-fact > .family-row-next {
     --family-row-icon-size: 18px;
     margin-inline-start: -4px;
+  }
+  /* Where one fact opens something, the values of the others end on the same line. */
+  .family-facts:has(> button.family-fact) > :not(button).family-fact {
+    padding-inline-end: 26px;
   }
   button.family-fact {
     cursor: pointer;
@@ -943,16 +938,36 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     outline: 3px solid var(--primary-color);
     outline-offset: 2px;
   }
-  /* An explanation under the group it belongs to. */
+  /* An explanation under the group it belongs to. Its own layer: the glow of a lit row stays behind it. */
   .family-hint {
+    position: relative;
+    z-index: 1;
     margin: 0;
     padding-inline: 12px;
     color: var(--secondary-text-color);
     font-size: 12px;
     line-height: 1.5;
   }
-  .family-group > .family-hint {
+  :is(.family-group, .family-disclosure-content, .family-notice-body) > .family-hint {
     padding-inline: 0;
+  }
+  /* What a dialog asks or explains in a sentence or two. */
+  .family-message {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  /* The name of a grid of tiles in a dialog, in line with the text of a group. */
+  .family-section-title {
+    margin: 0;
+    padding-inline: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+  /* A group inside a folded list has that list's face and edges. */
+  .family-disclosure-content > .family-group {
+    padding: 0;
   }
   .family-dialog-header h2 {
     flex: 1;
@@ -1016,6 +1031,8 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     color: inherit;
     background: var(--family-surface);
     cursor: pointer;
+    /* Quick presses do not zoom the page. */
+    touch-action: manipulation;
   }
   .family-stepper button:disabled {
     cursor: default;
@@ -1575,7 +1592,8 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     transition: background-color 0.16s ease;
   }
   div.family-device-face { cursor: default; }
-  .family-device-face.on { background: var(--tile-face-active); }
+  /* The transparent outline shows in high contrast, which drops fills and glows. */
+  .family-device-face.on { background: var(--tile-face-active); outline: 1px solid transparent; outline-offset: -1px; }
   .family-device-face.on .family-device-state,
   .family-device-face.on .family-device-readings,
   .family-device-face.on .reading .family-device-name,
@@ -1606,6 +1624,8 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     box-sizing: border-box;
     text-align: start;
   }
+  /* Without readings the text, or a bar in it, goes to the edge. */
+  .family-device-text:last-child:not(:first-child) { grid-column: 2 / -1; }
 
   .family-device-disc {
     --disc: min(max(36px, calc(var(--family-device-icon-size, 20px) * 1.5)), calc(var(--tile-h, 60px) - 16px));
@@ -1629,6 +1649,26 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
   /* The main tile of a card: one size for its disc everywhere. */
   .family-device-disc.large { --disc: 52px; }
   .family-device-disc.large ha-icon { --glyph: 30px; }
+  /* What stands beside it. */
+  .family-main-reading { display: grid; gap: 2px; min-width: 0; }
+  .family-main-label { font-size: 12px; font-weight: 400; line-height: 1.3; color: var(--secondary-text-color); }
+  .family-main-value {
+    font-size: 38px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--primary-text-color);
+  }
+  .family-main-value small {
+    margin-inline-start: 3px;
+    font-size: 18px;
+    font-weight: 400;
+    letter-spacing: normal;
+    color: var(--secondary-text-color);
+  }
+  /* A missing reading is a word at a calm size, not a number. */
+  .family-main-value.family-unavailable { font-size: 18px; font-weight: 400; line-height: 1.4; letter-spacing: normal; color: var(--secondary-text-color); }
   .family-device-disc[data-tone] {
     background: color-mix(in srgb, var(--family-tone) 18%, transparent);
     color: color-mix(in srgb, var(--family-tone) 70%, var(--primary-text-color));
@@ -1804,22 +1844,13 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
     .comfort-top {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
+    }
+    .comfort-top .family-main-reading {
+      flex: 1;
     }
     .comfort-top .family-chip {
       flex: none;
-    }
-    .comfort .family-device-layout {
-      padding: 0;
-    }
-    .indoor {
-      --family-device-value-size: 38px;
-    }
-    .indoor .family-device-value {
-      line-height: 1.1;
-    }
-    .indoor .family-device-value small {
-      font-size: 18px;
     }
     /* A word in the place of the number, as quiet as in a tile. */
     .family-stepper.missing output {
@@ -1836,19 +1867,6 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       line-height: 22px;
       font-variant-numeric: tabular-nums;
     }
-    /* Pump registers open nothing: their values line up with those that have a chevron. */
-    .family-facts:has(> button) > div.family-fact {
-      padding-inline-end: 26px;
-    }
-    /* The glow of a heated room stays behind the note below it. */
-    .modal-content > .family-hint {
-      position: relative;
-      z-index: 1;
-    }
-    /* Groups of facts inside a section that has the face and the inset. */
-    .family-disclosure-content > .family-group {
-      padding: 0;
-    }
     /* The result of a command stays in view in a long list of rooms. */
     .modal-content > .feedback {
       position: sticky;
@@ -1860,15 +1878,15 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
         transition: none !important;
       }
     }
-  `],ke={indoor:["Indoor temperature","sensor","sensor.home_temperature_average"],outdoor:["Outdoor temperature","sensor","sensor.bt1_outdoor_temperature_40004"],target:["House comfort target","input_number","input_number.indoor_target_temperature"],autopilot:["Autopilot master","input_boolean","input_boolean.nibe_autopilot_state"],heater_cap:["Heater user cap","input_number","input_number.nibe_max_add_heat_kw"],bias:["Manual heat trim","input_number","input_number.nibe_heat_bias"],priority:["Operating priority","sensor","sensor.prio_43086"],alarm:["Active alarm code","sensor","sensor.alarm_45001"],mode:["Operating mode","select","select.operational_mode_47137"],hot_water:["DHW charging (BT6)","sensor","sensor.bt6_hw_load_40014"],tank_top:["DHW tank top (BT7)","sensor","sensor.bt7_hw_top_40013"],periodic_enabled:["Periodic boost enabled","switch","switch.periodic_hw_47050"],periodic_interval:["Periodic interval","number","number.periodic_hw_interval_47051"],periodic_stop:["Periodic stop setting","number","number.stop_temperature_periodic_hw_47046"],circuit_power:["Whole heat-pump circuit input","sensor","sensor.nibe_circuit_input_power_kw"],compressor_power:["Compressor input","sensor","sensor.compr_in_power_43141"],heater_power:["Electric heater input","sensor","sensor.int_el_add_power_43084"],heater_permission:["Controller heater permission","number","number.max_int_add_power_47212"],allowance:["Electrical allowance","sensor","sensor.nibe_electrical_allowance_kw"],mains_fresh:["Mains readings fresh","binary_sensor","binary_sensor.nibe_mains_fresh"],frequency:["Compressor actual","sensor","sensor.compressor_frequency_actual_43136"],frequency_limit:["Controller frequency cap","number","number.max_comp_freq_47104"],supply:["Supply (BT2)","sensor","sensor.bt2_supply_temp_s1_40008"],return:["Return (BT3)","sensor","sensor.eb100_ep14_bt3_return_temp_40012"],supply_target:["Calculated supply","sensor","sensor.calc_supply_s1_43009"],supply_ceiling:["Supply target ceiling","number","number.max_supply_system_1_47019"],offset:["Heating curve offset","number","number.heat_offset_s1_47011"],degree_minutes:["Degree minutes","number","number.degree_minutes_16_bit_43005"],brine_in:["Brine in (BT10)","sensor","sensor.eb100_ep14_bt10_brine_in_temp_40015"],brine_out:["Brine out (BT11)","sensor","sensor.eb100_ep14_bt11_brine_out_temp_40016"],hot_gas:["Hot gas (BT14)","sensor","sensor.eb100_ep14_bt14_hot_gas_temp_40018"],condenser:["Condenser out (BT12)","sensor","sensor.eb100_ep14_bt12_condensor_out_40017"],pump_speed:["Heating pump (GP1)","sensor","sensor.supply_pump_speed_ep14_43437"],brine_speed:["Brine pump (GP2)","sensor","sensor.ep14_gp2_brine_pump_status_ep14_43439"],ready_zones:["Delayed zone requests","sensor","sensor.nibe_ready_zone_count"],warm_guard:["Warm-room guard","input_boolean","input_boolean.nibe_warm_room_guard"],global_hold:["Global fault hold until","input_datetime","input_datetime.nibe_overheat_until"],condenser_hold:["Condenser space-heat hold until","input_datetime","input_datetime.nibe_condenser_hold_until"]},Ae=new Set(["target","heater_cap","bias","autopilot"]),Ce={target:"comfort_target",heater_cap:"heater_cap",bias:"heat_bias",autopilot:"enabled"},Ee=new Set([...Ae,"indoor","circuit_power","allowance","ready_zones","warm_guard","mains_fresh","global_hold","condenser_hold"]),Se=/^[a-z_]+\.[a-z0-9_]+$/;function ze(t,e=!1){return e?"autopilot"===t?["switch"]:Ae.has(t)?["number"]:"warm_guard"===t?["binary_sensor"]:"global_hold"===t||"condenser_hold"===t?["sensor"]:[ke[t][1]]:[ke[t][1]]}function Te(t,e){const i=t.controller_entity?e?.states[t.controller_entity]:void 0;return Oe(i)&&!0===i.attributes.nibe_autopilot?i:void 0}function Pe(t,e,i){const a=t.entities?.[e];if(void 0!==a)return a??void 0;if(t.controller_entity){const a=Te(t,i)?.attributes.dashboard_entities,o=a?.[e];if("string"==typeof o&&Se.test(o)&&ze(e,!0).some(t=>o.startsWith(`${t}.`)))return o;if(Ee.has(e))return}return ke[e][2]}function Ne(t,e,i){const a=Pe(t,e,i);if(!a)return;if(!t.controller_entity)return a.startsWith(`${ke[e][1]}.`)?ke[e][1]:void 0;const o=Te(t,i),r=o?.attributes.dashboard_entities,n=i?.states[a];return r?.[e]===a&&n?.attributes.nibe_autopilot_control===Ce[e]?a.split(".")[0]:void 0}function He(t,e){if(void 0!==t.rooms)return t.rooms;const i=Te(t,e)?.attributes.room_entities;return Array.isArray(i)?[...new Set(i.filter(t=>"string"==typeof t&&/^climate\.[a-z0-9_]+$/.test(t)))].map(t=>({entity:t})):[]}function Oe(t){return!!t&&!["unknown","unavailable",""].includes(t.state.toLowerCase())}function Ue(t){if("string"!=typeof t&&"number"!=typeof t||"string"==typeof t&&!t.trim())return;const e=Number(t);return Number.isFinite(e)?e:void 0}function Re(t){return!!t&&!1!==t.connected&&!1!==t.connection?.connected}function Ie(t){const e=Oe(t)?t.state.trim().toUpperCase():"";return"HEAT"===e||"HEATING"===e?{label:"Heating your home",icon:"mdi:radiator",tone:"heat"}:e.includes("HOT WATER")?{label:"Heating hot water",icon:"mdi:water-thermometer",tone:"water"}:"OFF"===e||"STANDBY"===e?{label:"On standby",icon:"mdi:heat-pump-outline",tone:"idle"}:"COOL"===e||"COOLING"===e?{label:"Cooling your home",icon:"mdi:snowflake",tone:"cool"}:{label:e?`Priority: ${t.state}`:"Priority unavailable",icon:"mdi:heat-pump-outline",tone:"idle"}}function Me(t,e,i=!1){const a=function(t,e=!1){if(!Oe(t))return;const i=Ue(e?t.attributes.temperature:t.state),a=Ue(t.attributes[e?"min_temp":"min"]),o=Ue(t.attributes[e?"max_temp":"max"]),r=Ue(t.attributes[e?"target_temp_step":"step"]);return void 0===i||void 0===a||void 0===o||void 0===r||a>=o||r<=0||r>o-a||i<a||i>o||e&&!(1&Number(t.attributes.supported_features))?void 0:{current:i,min:a,max:o,step:r}}(t,i);if(!a||1!==e&&-1!==e)return;const o=Math.round(1e6*Math.min(a.max,Math.max(a.min,a.current+e*a.step)))/1e6;return o===a.current?void 0:o}function De(t,e,i=1){return de(t,e,{minimumFractionDigits:1===i?0:i,maximumFractionDigits:i})}function qe(t,e,i=1){const a=t?.states[e];if(!a||we(t,e))return{value:oe,missing:!0};const o=Ue(a.state),r=a.attributes.unit_of_measurement;return{value:void 0===o?$e(t,e)||pe(t,a.state):De(t,o,i),unit:r?String(r):void 0}}function Le({value:t,unit:e}){return e?`${t} ${e}`:t}const je={heat:"var(--status-heat-color)",water:"var(--family-active)",cool:"var(--status-cool-color)"};let Be=class extends lt{constructor(){super(...arguments),this.page="home",this.flow=new Ut(this,{onClose:()=>{this.expanded=[]}}),this.expanded=[],this.feedback="",this.failed=!1,this.histories=[],this.historyError="",this.historyEmpty=!1,this.historyLoading=!1,this.generation=0}setConfig(t){this.config=function(t){if(!t||"custom:nibe-dashboard"!==t.type)throw new Error("Use type: custom:nibe-dashboard");if(void 0!==t.controller_entity&&("string"!=typeof t.controller_entity||!/^sensor\.[a-z0-9_]+$/.test(t.controller_entity)))throw new Error("controller_entity must be the NIBE Autopilot status sensor");for(const e of["title","subtitle"])if(void 0!==t[e]&&"string"!=typeof t[e])throw new Error(`${e} must be text`);if(void 0!==t.read_only&&"boolean"!=typeof t.read_only)throw new Error("read_only must be true or false");if(void 0!==t.entities&&(!t.entities||Array.isArray(t.entities)||"object"!=typeof t.entities))throw new Error("entities must be a mapping");for(const[e,i]of Object.entries(t.entities??{})){if(!(e in ke))throw new Error(`Unknown entity role: ${e}`);if(null===i)continue;const a=ze(e,!!t.controller_entity);if("string"!=typeof i||!Se.test(i)||!a.some(t=>i.startsWith(`${t}.`)))throw new Error(`${e} must be a ${a.join("/")} entity or null`)}if(void 0!==t.rooms&&!Array.isArray(t.rooms))throw new Error("rooms must be a list");for(const e of t.rooms??[]){if(!e||"string"!=typeof e.entity||!/^climate\.[a-z0-9_]+$/.test(e.entity))throw new Error("Each room needs a climate entity");if(void 0!==e.name&&"string"!=typeof e.name)throw new Error("Room name must be text")}if(new Set((t.rooms??[]).map(t=>t.entity)).size!==(t.rooms??[]).length)throw new Error("Room entities must be unique");if(void 0!==t.watch_automations&&(!Array.isArray(t.watch_automations)||t.watch_automations.some(t=>"string"!=typeof t||!/^automation\.[a-z0-9_]+$/.test(t))))throw new Error("watch_automations must contain automation entities");if(void 0!==t.history_hours&&(!Number.isInteger(t.history_hours)||t.history_hours<1||t.history_hours>168))throw new Error("history_hours must be an integer from 1 to 168");return{...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}(t),this.flow.forceClose(!1),this.cancelPending(),this.generation++,this.histories=[],this.historyLoading=!1,this.historyError="",this.historyEmpty=!1,this.feedback=""}getCardSize(){return"home"===this.page?8:11}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}static async getConfigElement(){return await Promise.resolve().then(function(){return Fe}),document.createElement("nibe-dashboard-editor")}static getStubConfig(){return{type:"custom:nibe-dashboard",title:"Heat pump",rooms:[]}}disconnectedCallback(){super.disconnectedCallback(),this.cancelPending(),this.generation++,this.historyLoading=!1}updated(t){if(t.has("hass")){this.acknowledge();for(const t of this.histories)t.hass=this.hass;this.historyEmpty&&this.historyGroups().length&&(this.historyEmpty=!1)}"history"!==this.flow.current||this.histories.length||this.historyLoading||this.historyError||this.historyEmpty||this.loadHistory()}roleId(t){return this.config?Pe(this.config,t,this.hass):void 0}get rooms(){return this.config?He(this.config,this.hass):[]}entity(t){const e=this.roleId(t);return e?this.hass?.states[e]:void 0}reading(t,e=1){const i=this.roleId(t);return i?qe(this.hass,i,e):{value:re,missing:!0}}cancelPending(){this.pending?.timer&&clearTimeout(this.pending.timer),this.pending=void 0}canWrite(t){return!this.config?.read_only&&Re(this.hass)&&!this.pending&&!!t&&Oe(this.hass?.states[t])}acknowledge(){const t=this.pending;if(!t?.accepted)return;const e=this.hass?.states[t.id];if(!Oe(e))return;const i=t.attribute?e.attributes[t.attribute]:e.state;("number"==typeof t.expected?void 0!==Ue(i)&&Math.abs(Number(i)-t.expected)<1e-5:i===t.expected)&&(this.cancelPending(),this.feedback="Setting updated in Home Assistant. Pump response may take time.",this.failed=!1)}async command(t,e,i,a,o,r){if(!this.canWrite(t)||!this.hass)return;const n={id:t,expected:o,attribute:r,accepted:!1};this.pending=n,this.failed=!1,this.feedback="Sending setting to Home Assistant…",n.timer=setTimeout(()=>{this.pending===n&&(this.cancelPending(),this.feedback="No confirmation received. Check the current setting before trying again.",this.failed=!0)},15e3);try{if(await this.hass.callService(e,i,{entity_id:t,...a}),this.pending!==n)return;n.accepted=!0,this.feedback="Request accepted. Waiting for the entity to update…",this.acknowledge()}catch(t){if(this.pending!==n)return;this.cancelPending(),this.failed=!0,this.feedback=`Setting failed: ${t instanceof Error?t.message:"Home Assistant rejected the request"}`}}adjust(t,e){if(!Ae.has(t))return;const i=this.roleId(t),a=Me(this.entity(t),e),o=this.config?Ne(this.config,t,this.hass):void 0;i&&o&&void 0!==a&&this.command(i,o,"set_value",{value:a},a)}adjustRoom(t,e){if(!this.rooms.some(e=>e.entity===t.entity))return;const i=this.hass?.states[t.entity];if("off"===i?.state)return;const a=Me(i,e,!0);void 0!==a&&this.command(t.entity,"climate","set_temperature",{temperature:a},a,"temperature")}moreInfo(t){t&&/^(sensor|binary_sensor|climate)\./.test(t)&&this.hass?.states[t]&&this.flow.handoff(()=>this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0})))}show(t,e){"home"===t?(this.flow.close(),this.page=t):this.flow.active?this.flow.push(t):this.flow.open(t,e)}feedbackMessage(){return this.feedback?Vt({message:this.feedback,tone:this.failed?"error":"neutral",className:"feedback"}):G}dialog(){const t=this.flow.current;if(!t)return G;const e="rooms"===t?this.roomsPage():"settings"===t?this.settingsPage():"details"===t?this.detailsPage():"water"===t?this.waterPage():this.historyPage();return Rt(this.flow,{title:{rooms:"Rooms",settings:"Settings",details:"Details",history:"History",water:"Hot water"}[t],content:W`<div class="modal-content">
+  `],ke={indoor:["Indoor temperature","sensor","sensor.home_temperature_average"],outdoor:["Outdoor temperature","sensor","sensor.bt1_outdoor_temperature_40004"],target:["House comfort target","input_number","input_number.indoor_target_temperature"],autopilot:["Autopilot master","input_boolean","input_boolean.nibe_autopilot_state"],heater_cap:["Heater user cap","input_number","input_number.nibe_max_add_heat_kw"],bias:["Manual heat trim","input_number","input_number.nibe_heat_bias"],priority:["Operating priority","sensor","sensor.prio_43086"],alarm:["Active alarm code","sensor","sensor.alarm_45001"],mode:["Operating mode","select","select.operational_mode_47137"],hot_water:["DHW charging (BT6)","sensor","sensor.bt6_hw_load_40014"],tank_top:["DHW tank top (BT7)","sensor","sensor.bt7_hw_top_40013"],periodic_enabled:["Periodic boost enabled","switch","switch.periodic_hw_47050"],periodic_interval:["Periodic interval","number","number.periodic_hw_interval_47051"],periodic_stop:["Periodic stop setting","number","number.stop_temperature_periodic_hw_47046"],circuit_power:["Whole heat-pump circuit input","sensor","sensor.nibe_circuit_input_power_kw"],compressor_power:["Compressor input","sensor","sensor.compr_in_power_43141"],heater_power:["Electric heater input","sensor","sensor.int_el_add_power_43084"],heater_permission:["Controller heater permission","number","number.max_int_add_power_47212"],allowance:["Electrical allowance","sensor","sensor.nibe_electrical_allowance_kw"],mains_fresh:["Mains readings fresh","binary_sensor","binary_sensor.nibe_mains_fresh"],frequency:["Compressor actual","sensor","sensor.compressor_frequency_actual_43136"],frequency_limit:["Controller frequency cap","number","number.max_comp_freq_47104"],supply:["Supply (BT2)","sensor","sensor.bt2_supply_temp_s1_40008"],return:["Return (BT3)","sensor","sensor.eb100_ep14_bt3_return_temp_40012"],supply_target:["Calculated supply","sensor","sensor.calc_supply_s1_43009"],supply_ceiling:["Supply target ceiling","number","number.max_supply_system_1_47019"],offset:["Heating curve offset","number","number.heat_offset_s1_47011"],degree_minutes:["Degree minutes","number","number.degree_minutes_16_bit_43005"],brine_in:["Brine in (BT10)","sensor","sensor.eb100_ep14_bt10_brine_in_temp_40015"],brine_out:["Brine out (BT11)","sensor","sensor.eb100_ep14_bt11_brine_out_temp_40016"],hot_gas:["Hot gas (BT14)","sensor","sensor.eb100_ep14_bt14_hot_gas_temp_40018"],condenser:["Condenser out (BT12)","sensor","sensor.eb100_ep14_bt12_condensor_out_40017"],pump_speed:["Heating pump (GP1)","sensor","sensor.supply_pump_speed_ep14_43437"],brine_speed:["Brine pump (GP2)","sensor","sensor.ep14_gp2_brine_pump_status_ep14_43439"],ready_zones:["Delayed zone requests","sensor","sensor.nibe_ready_zone_count"],warm_guard:["Warm-room guard","input_boolean","input_boolean.nibe_warm_room_guard"],global_hold:["Global fault hold until","input_datetime","input_datetime.nibe_overheat_until"],condenser_hold:["Condenser space-heat hold until","input_datetime","input_datetime.nibe_condenser_hold_until"]},Ae=new Set(["target","heater_cap","bias","autopilot"]),Ce={target:"comfort_target",heater_cap:"heater_cap",bias:"heat_bias",autopilot:"enabled"},Ee=new Set([...Ae,"indoor","circuit_power","allowance","ready_zones","warm_guard","mains_fresh","global_hold","condenser_hold"]),Se=/^[a-z_]+\.[a-z0-9_]+$/;function ze(t,e=!1){return e?"autopilot"===t?["switch"]:Ae.has(t)?["number"]:"warm_guard"===t?["binary_sensor"]:"global_hold"===t||"condenser_hold"===t?["sensor"]:[ke[t][1]]:[ke[t][1]]}function Te(t,e){const i=t.controller_entity?e?.states[t.controller_entity]:void 0;return Oe(i)&&!0===i.attributes.nibe_autopilot?i:void 0}function Pe(t,e,i){const a=t.entities?.[e];if(void 0!==a)return a??void 0;if(t.controller_entity){const a=Te(t,i)?.attributes.dashboard_entities,o=a?.[e];if("string"==typeof o&&Se.test(o)&&ze(e,!0).some(t=>o.startsWith(`${t}.`)))return o;if(Ee.has(e))return}return ke[e][2]}function Ne(t,e,i){const a=Pe(t,e,i);if(!a)return;if(!t.controller_entity)return a.startsWith(`${ke[e][1]}.`)?ke[e][1]:void 0;const o=Te(t,i),r=o?.attributes.dashboard_entities,n=i?.states[a];return r?.[e]===a&&n?.attributes.nibe_autopilot_control===Ce[e]?a.split(".")[0]:void 0}function He(t,e){if(void 0!==t.rooms)return t.rooms;const i=Te(t,e)?.attributes.room_entities;return Array.isArray(i)?[...new Set(i.filter(t=>"string"==typeof t&&/^climate\.[a-z0-9_]+$/.test(t)))].map(t=>({entity:t})):[]}function Oe(t){return!!t&&!["unknown","unavailable",""].includes(t.state.toLowerCase())}function Ue(t){if("string"!=typeof t&&"number"!=typeof t||"string"==typeof t&&!t.trim())return;const e=Number(t);return Number.isFinite(e)?e:void 0}function Re(t){return!!t&&!1!==t.connected&&!1!==t.connection?.connected}function Ie(t){const e=Oe(t)?t.state.trim().toUpperCase():"";return"HEAT"===e||"HEATING"===e?{label:"Heating your home",icon:"mdi:radiator",tone:"heat"}:e.includes("HOT WATER")?{label:"Heating hot water",icon:"mdi:water-thermometer",tone:"water"}:"OFF"===e||"STANDBY"===e?{label:"On standby",icon:"mdi:heat-pump-outline",tone:"idle"}:"COOL"===e||"COOLING"===e?{label:"Cooling your home",icon:"mdi:snowflake",tone:"cool"}:{label:e?`Priority: ${t.state}`:"Priority unavailable",icon:"mdi:heat-pump-outline",tone:"idle"}}function Me(t,e,i=!1){const a=function(t,e=!1){if(!Oe(t))return;const i=Ue(e?t.attributes.temperature:t.state),a=Ue(t.attributes[e?"min_temp":"min"]),o=Ue(t.attributes[e?"max_temp":"max"]),r=Ue(t.attributes[e?"target_temp_step":"step"]);return void 0===i||void 0===a||void 0===o||void 0===r||a>=o||r<=0||r>o-a||i<a||i>o||e&&!(1&Number(t.attributes.supported_features))?void 0:{current:i,min:a,max:o,step:r}}(t,i);if(!a||1!==e&&-1!==e)return;const o=Math.round(1e6*Math.min(a.max,Math.max(a.min,a.current+e*a.step)))/1e6;return o===a.current?void 0:o}function De(t,e,i=1){return de(t,e,{minimumFractionDigits:1===i?0:i,maximumFractionDigits:i})}function qe(t,e){const i=t?.states[e];if(!i||we(t,e))return{value:oe,missing:!0};const a=Ue(i.state),o=i.attributes.unit_of_measurement;return{value:void 0===a?$e(t,e)||pe(t,i.state):De(t,a,"kW"===o?2:1),unit:o?String(o):void 0}}function Le({value:t,unit:e}){return e?`${t} ${e}`:t}const je={heat:"var(--status-heat-color)",water:"var(--family-active)",cool:"var(--status-cool-color)"};let Be=class extends lt{constructor(){super(...arguments),this.page="home",this.flow=new Ut(this,{onClose:()=>{this.expanded=[]}}),this.expanded=[],this.feedback="",this.failed=!1,this.histories=[],this.historyError="",this.historyEmpty=!1,this.historyLoading=!1,this.generation=0}setConfig(t){this.config=function(t){if(!t||"custom:nibe-dashboard"!==t.type)throw new Error("Use type: custom:nibe-dashboard");if(void 0!==t.controller_entity&&("string"!=typeof t.controller_entity||!/^sensor\.[a-z0-9_]+$/.test(t.controller_entity)))throw new Error("controller_entity must be the NIBE Autopilot status sensor");for(const e of["title","subtitle"])if(void 0!==t[e]&&"string"!=typeof t[e])throw new Error(`${e} must be text`);if(void 0!==t.read_only&&"boolean"!=typeof t.read_only)throw new Error("read_only must be true or false");if(void 0!==t.entities&&(!t.entities||Array.isArray(t.entities)||"object"!=typeof t.entities))throw new Error("entities must be a mapping");for(const[e,i]of Object.entries(t.entities??{})){if(!(e in ke))throw new Error(`Unknown entity role: ${e}`);if(null===i)continue;const a=ze(e,!!t.controller_entity);if("string"!=typeof i||!Se.test(i)||!a.some(t=>i.startsWith(`${t}.`)))throw new Error(`${e} must be a ${a.join("/")} entity or null`)}if(void 0!==t.rooms&&!Array.isArray(t.rooms))throw new Error("rooms must be a list");for(const e of t.rooms??[]){if(!e||"string"!=typeof e.entity||!/^climate\.[a-z0-9_]+$/.test(e.entity))throw new Error("Each room needs a climate entity");if(void 0!==e.name&&"string"!=typeof e.name)throw new Error("Room name must be text")}if(new Set((t.rooms??[]).map(t=>t.entity)).size!==(t.rooms??[]).length)throw new Error("Room entities must be unique");if(void 0!==t.watch_automations&&(!Array.isArray(t.watch_automations)||t.watch_automations.some(t=>"string"!=typeof t||!/^automation\.[a-z0-9_]+$/.test(t))))throw new Error("watch_automations must contain automation entities");if(void 0!==t.history_hours&&(!Number.isInteger(t.history_hours)||t.history_hours<1||t.history_hours>168))throw new Error("history_hours must be an integer from 1 to 168");return{...t,entities:{...t.entities},rooms:t.rooms?.map(t=>({...t})),watch_automations:[...t.watch_automations??[]]}}(t),this.flow.forceClose(!1),this.cancelPending(),this.generation++,this.histories=[],this.historyLoading=!1,this.historyError="",this.historyEmpty=!1,this.feedback=""}getCardSize(){return"home"===this.page?8:11}getGridOptions(){return{columns:12,min_columns:6,rows:"auto"}}static async getConfigElement(){return await Promise.resolve().then(function(){return Fe}),document.createElement("nibe-dashboard-editor")}static getStubConfig(){return{type:"custom:nibe-dashboard",title:"Heat pump",rooms:[]}}disconnectedCallback(){super.disconnectedCallback(),this.cancelPending(),this.generation++,this.historyLoading=!1}updated(t){if(t.has("hass")){this.acknowledge();for(const t of this.histories)t.hass=this.hass;this.historyEmpty&&this.historyGroups().length&&(this.historyEmpty=!1)}"history"!==this.flow.current||this.histories.length||this.historyLoading||this.historyError||this.historyEmpty||this.loadHistory()}roleId(t){return this.config?Pe(this.config,t,this.hass):void 0}get rooms(){return this.config?He(this.config,this.hass):[]}entity(t){const e=this.roleId(t);return e?this.hass?.states[e]:void 0}reading(t){const e=this.roleId(t);return e?qe(this.hass,e):{value:re,missing:!0}}cancelPending(){this.pending?.timer&&clearTimeout(this.pending.timer),this.pending=void 0}canWrite(t){return!this.config?.read_only&&Re(this.hass)&&!this.pending&&!!t&&Oe(this.hass?.states[t])}acknowledge(){const t=this.pending;if(!t?.accepted)return;const e=this.hass?.states[t.id];if(!Oe(e))return;const i=t.attribute?e.attributes[t.attribute]:e.state;("number"==typeof t.expected?void 0!==Ue(i)&&Math.abs(Number(i)-t.expected)<1e-5:i===t.expected)&&(this.cancelPending(),this.feedback="Setting updated in Home Assistant. Pump response may take time.",this.failed=!1)}async command(t,e,i,a,o,r){if(!this.canWrite(t)||!this.hass)return;const n={id:t,expected:o,attribute:r,accepted:!1};this.pending=n,this.failed=!1,this.feedback="Sending setting to Home Assistant…",n.timer=setTimeout(()=>{this.pending===n&&(this.cancelPending(),this.feedback="No confirmation received. Check the current setting before trying again.",this.failed=!0)},15e3);try{if(await this.hass.callService(e,i,{entity_id:t,...a}),this.pending!==n)return;n.accepted=!0,this.feedback="Request accepted. Waiting for the entity to update…",this.acknowledge()}catch(t){if(this.pending!==n)return;this.cancelPending(),this.failed=!0,this.feedback=`Setting failed: ${t instanceof Error?t.message:"Home Assistant rejected the request"}`}}adjust(t,e){if(!Ae.has(t))return;const i=this.roleId(t),a=Me(this.entity(t),e),o=this.config?Ne(this.config,t,this.hass):void 0;i&&o&&void 0!==a&&this.command(i,o,"set_value",{value:a},a)}adjustRoom(t,e){if(!this.rooms.some(e=>e.entity===t.entity))return;const i=this.hass?.states[t.entity];if("off"===i?.state)return;const a=Me(i,e,!0);void 0!==a&&this.command(t.entity,"climate","set_temperature",{temperature:a},a,"temperature")}moreInfo(t){t&&/^(sensor|binary_sensor|climate)\./.test(t)&&this.hass?.states[t]&&this.flow.handoff(()=>this.dispatchEvent(new CustomEvent("hass-more-info",{detail:{entityId:t},bubbles:!0,composed:!0})))}show(t,e){"home"===t?(this.flow.close(),this.page=t):this.flow.active?this.flow.push(t):this.flow.open(t,e)}feedbackMessage(){return this.feedback?Vt({message:this.feedback,tone:this.failed?"error":"neutral",className:"feedback"}):G}dialog(){const t=this.flow.current;if(!t)return G;const e="rooms"===t?this.roomsPage():"settings"===t?this.settingsPage():"details"===t?this.detailsPage():"water"===t?this.waterPage():this.historyPage();return Rt(this.flow,{title:{rooms:"Rooms",settings:"Settings",details:"Details",history:"History",water:"Hot water"}[t],content:W`<div class="modal-content">
         ${this.notices()}${e}${this.feedbackMessage()}
       </div>`,wide:"history"===t,long:"history"===t})}stepper(t,e){const i=this.entity(t),a=this.roleId(t),o=Oe(i)?Ue(i.state):void 0;return Zt({label:ke[t][0],value:this.setpoint(o),unit:void 0===o?void 0:e,disabled:!this.canWrite(a)||!this.config||!Ne(this.config,t,this.hass),canDecrease:void 0!==Me(i,-1),canIncrease:void 0!==Me(i,1),pending:!!a&&this.pending?.id===a,onStep:e=>this.adjust(t,e),className:`adjust-${t} ${void 0===o?"missing":""}`})}setpoint(t){return void 0===t?oe:de(this.hass,t,{maximumFractionDigits:2})}notices(){const t=this.entity("alarm"),e=Oe(t)?Ue(t.state):void 0,i=this.config?Te(this.config,this.hass):void 0,a=xe(i?.attributes.error||i?.attributes.interlock),o=(this.config?.controller_entity?[]:this.config?.watch_automations??[]).filter(t=>"on"!==this.hass?.states[t]?.state);return W`${this.config?.controller_entity&&"active"!==i?.state?Vt({tone:"warning",title:i?"monitor"===i.state?"Monitor only":"Controller blocked":"Controller unavailable",message:i?"monitor"===i.state?"The integration is observing without controlling the pump. Complete the ownership review before enabling it.":a||"Check the integration diagnostics before enabling control.":"Integration controls are unavailable; legacy helpers are not used as a fallback."}):G}
-    ${Re(this.hass)?G:Vt({tone:"error",title:"Home Assistant disconnected",message:"Readings may be out of date. Controls are paused."})}
+    ${Re(this.hass)?G:Vt({tone:"warning",title:"Home Assistant is disconnected",message:"Readings may be out of date, and controls are paused."})}
     ${this.roleId("alarm")&&void 0===e?Vt({tone:"warning",title:"Alarm status unavailable",message:"Check the pump display. Missing telemetry is not an all-clear."}):G}
     ${void 0!==e&&0!==e?Vt({tone:"error",title:181===e?"Periodic hot-water boost failed":`NIBE alarm ${e}`,message:181===e?"Alarm 181. A successful hygiene cycle has not been confirmed. Check the pump and the cause of the failure.":"Check the pump display and investigate the cause. This card will not reset the alarm."}):G}
     ${"off"===this.entity("periodic_enabled")?.state?Vt({tone:"warning",title:"Periodic hot-water boost is disabled",message:"Review the hygiene schedule on the pump."}):G}
     ${!this.config?.controller_entity&&this.roleId("autopilot")&&"on"!==this.entity("autopilot")?.state?Vt({tone:"warning",title:"Autopilot is not active",message:"Check the controller in Home Assistant settings."}):G}
-    ${o.length?Vt({tone:"warning",title:"Controller needs attention",message:`${o.map(t=>String(this.hass?.states[t]?.attributes.friendly_name??t)).join(", ")}: off or unavailable. Autopilot master alone does not prove the controllers are running.`}):G}`}work(){const t=Ie(this.entity("priority"));return e=t.tone,i=this.entity("frequency"),"idle"===e||Oe(i)&&0===Ue(i.state)?void 0:t.tone;var e,i}header(){const t=Ie(this.entity("priority")),e=this.work();return W`<header class="family-header">
+    ${o.length?Vt({tone:"warning",title:"Controller needs attention",message:`${o.map(t=>String(this.hass?.states[t]?.attributes.friendly_name??t)).join(", ")}: off or unavailable. Autopilot master alone does not prove the controllers are running.`}):G}`}work(){const t=Ie(this.entity("priority"));return!Re(this.hass)||(e=t.tone,i=this.entity("frequency"),"idle"===e||Oe(i)&&0===Ue(i.state))?void 0:t.tone;var e,i}header(){const t=Ie(this.entity("priority")),e=this.work();return W`<header class="family-header">
       <span
         class="family-brand ${e?"on":""}"
         style=${e?`--family-brand-fill:${je[e]}`:G}
@@ -1877,7 +1895,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       <div class="family-identity">
         <div class="family-title-row">
           <h1 class="family-title">${this.config?.title??"Heat pump"}</h1>
-          ${Gt({label:t.label,tone:"idle"===t.tone?"neutral":"accent",className:`state ${t.tone}`})}
+          ${Gt({label:t.label,tone:"idle"!==t.tone&&Re(this.hass)?"accent":"neutral",className:`state ${t.tone}`})}
         </div>
         <div class="family-subtitle">
           ${this.config?.subtitle??"NIBE / room-aware comfort"}
@@ -1893,7 +1911,7 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       >
         <ha-icon aria-hidden="true" icon=${gt.settings}></ha-icon>
       </button>
-    </header>`}metric(t){const{role:e,label:i,page:a}=t,o=!!this.roleId(e),r=this.reading(e,t.digits),n=o&&!!r.missing,s=t.on&&!n,l=`${i}: ${Le(r)}${t.on?", heating now":""}`;return W`<div class="family-tile-wrap" data-metric=${e}>
+    </header>`}metric(t){const{role:e,label:i,page:a}=t,o=!!this.roleId(e),r=this.reading(e),n=o&&!!r.missing,s=t.on&&!n,l=`${i}: ${Le(r)}${t.on?", heating now":""}`;return W`<div class="family-tile-wrap" data-metric=${e}>
       ${ae(ee(te.active,"static",s))}
       ${function(t){const e=!1===t.available,i=W`${me({name:t.label,shortName:t.shortLabel,icon:t.icon,disc:t.disc,value:t.value??"",unit:t.unit,state:t.note,status:t.tone,on:t.on,tone:t.activeTone,unavailable:e})}${!t.status||e||t.ariaLabel?G:W`<span class="family-visually-hidden">${t.status}</span>`}`,a=`family-device-face ${t.on&&!e?"on":""} ${t.className||""}`.replace(/\s+/g," ").trim();return t.onClick?W`<button
         type="button"
@@ -1907,14 +1925,20 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
         ${ae(ee(te.heat,"static",o))}
         <section class="family-surface comfort ${o?"on":""}">
           <div class="comfort-top">
-            ${me({name:"Inside",disc:W`<span
-                class="family-device-disc large ${r}"
-                data-device-tone="heat"
-                ><ha-icon
-                  aria-hidden="true"
-                  icon=${a?"mdi:alert-circle-outline":"mdi:home-thermometer-outline"}
-                ></ha-icon
-              ></span>`,value:a?"":de(this.hass,i,{digits:1}),unit:String(e?.attributes.unit_of_measurement??""),state:a?oe:void 0,className:"indoor"})}${this.config?.read_only?Gt({label:"Read only"}):G}
+            <span
+              class="family-device-disc large ${r}"
+              data-device-tone="heat"
+              ><ha-icon
+                aria-hidden="true"
+                icon=${a?"mdi:alert-circle-outline":"mdi:home-thermometer-outline"}
+              ></ha-icon
+            ></span>
+            ${n={label:"Inside",value:a?void 0:de(this.hass,i,{digits:1}),unit:String(e?.attributes.unit_of_measurement??"")},W`<span class=${`family-main-reading ${n.className||""}`.trim()}
+    >${n.label?W`<span class="family-main-label">${n.label}</span>`:G}${void 0===n.value?W`<strong class="family-main-value family-unavailable">${n.missing||oe}</strong>`:W`<strong class="family-main-value"
+          >${n.value}${n.unit?W`<small>${n.unit}</small>`:G}</strong
+        >`}</span
+  >`}
+            ${this.config?.read_only?Gt({label:"Read only"}):G}
           </div>
           ${this.roleId("target")?Kt({label:"Comfort target",secondary:"Autopilot reference",control:this.stepper("target")}):G}
         </section>
@@ -1922,13 +1946,13 @@ const dt=t=>(e,i)=>{void 0!==i?i.addInitializer(()=>{customElements.define(t,e)}
       <div class="family-tile-grid">
         ${this.metric({role:"hot_water",label:"Hot water",icon:"mdi:water-thermometer",page:"water",on:"water"===t})}
         ${this.roleId("outdoor")?this.metric({role:"outdoor",label:"Outside",icon:"mdi:thermometer"}):G}
-        ${this.metric({role:"circuit_power",label:"Electrical input",shortLabel:"Power",icon:"mdi:flash-outline",digits:2,page:"details"})}
-      </div>`}roomCard(t){const e=this.hass?.states[t.entity],i=Oe(e),a=i&&"heating"===e.attributes.hvac_action,o=i?Ue(e.attributes.current_temperature):void 0,r=i?Ue(e.attributes.temperature):void 0,n=t.name??String(e?.attributes.friendly_name??t.entity),s=i?a?"Heat requested":"off"===e.state?"Off":"idle"===e.attributes.hvac_action?"Satisfied":xe(e.attributes.hvac_action)||"State unknown":void 0;return W`<div class="family-tile-wrap" data-room=${t.entity}>
-      ${ae(ee(te.heat,"static",a))}
-      <div class="family-surface family-group ${a?"on":""}">
-        ${Kt({label:n,icon:i?String(e.attributes.icon??"mdi:thermostat"):"mdi:alert-circle-outline",tone:i?"neutral":"error",on:a,activeTone:"heat",secondary:void 0===o?W`${oe}${s?W`<br />${s}`:G}`:W`<span class="room-temp"
-                    >${de(this.hass,o,{digits:1})}<span class="room-unit">°</span></span
-                  ><span class="room-state">${s}</span>`,control:Zt({label:`${n} target`,value:this.setpoint(r),disabled:!this.canWrite(t.entity)||"off"===e?.state,canDecrease:void 0!==Me(e,-1,!0),canIncrease:void 0!==Me(e,1,!0),pending:this.pending?.id===t.entity,className:void 0===r?"missing":"",onStep:e=>this.adjustRoom(t,e)})})}
+        ${this.metric({role:"circuit_power",label:"Electrical input",shortLabel:"Power",icon:"mdi:flash-outline",page:"details"})}
+      </div>`;var n}roomCard(t){const e=this.hass?.states[t.entity],i=Oe(e),a=i&&"heating"===e.attributes.hvac_action,o=a&&Re(this.hass),r=i?Ue(e.attributes.current_temperature):void 0,n=i?Ue(e.attributes.temperature):void 0,s=t.name??String(e?.attributes.friendly_name??t.entity),l=i?a?"Heat requested":"off"===e.state?"Off":"idle"===e.attributes.hvac_action?"Satisfied":xe(e.attributes.hvac_action)||"State unknown":void 0;return W`<div class="family-tile-wrap" data-room=${t.entity}>
+      ${ae(ee(te.heat,"static",o))}
+      <div class="family-surface family-group ${o?"on":""}">
+        ${Kt({label:s,icon:i?String(e.attributes.icon??"mdi:thermostat"):"mdi:alert-circle-outline",tone:i?"neutral":"error",on:o,activeTone:"heat",secondary:void 0===r?W`${oe}${l?W`<br />${l}`:G}`:W`<span class="room-temp"
+                    >${de(this.hass,r,{digits:1})}<span class="room-unit">°</span></span
+                  ><span class="room-state">${l}</span>`,control:Zt({label:`${s} target`,value:this.setpoint(n),disabled:!this.canWrite(t.entity)||"off"===e?.state,canDecrease:void 0!==Me(e,-1,!0),canIncrease:void 0!==Me(e,1,!0),pending:this.pending?.id===t.entity,className:void 0===n?"missing":"",onStep:e=>this.adjustRoom(t,e)})})}
       </div>
     </div>`}roomsPage(){return this.rooms.length?W`${this.rooms.map(t=>this.roomCard(t))}
       <p class="family-hint">
